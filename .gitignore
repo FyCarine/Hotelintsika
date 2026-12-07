@@ -1,0 +1,19 @@
+# Dependencies
+/vendor/
+
+# Environment variables
+.env
+.env.*
+
+# SQLite databases
+*.sqlite
+*.sqlite3
+*.db
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

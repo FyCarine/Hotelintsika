@@ -49,4 +49,43 @@ class CustomerController
         ]);
     }
 
+
+    /**
+     * Affiche le formulaire de création.
+     */
+    public function create(): void
+    {
+        $this->app->render('customers/create', [
+            'errors' => [],
+            'old' => [],
+        ]);
+    }
+
+    /**
+     * Traite le formulaire de création.
+     */
+    public function store(): void
+    {
+        $data = [
+            'first_name' => $_POST['first_name'] ?? '',
+            'last_name' => $_POST['last_name'] ?? '',
+            'phone' => $_POST['phone'] ?? '',
+            'email' => $_POST['email'] ?? '',
+        ];
+
+        $result = $this->customerService->createCustomer($data);
+
+        if (!$result['success']) {
+            $this->app->render('customers/create', [
+                'errors' => $result['errors'],
+                'old' => $data,
+            ]);
+
+            return;
+        }
+
+        $this->app->redirect('/customers');
+    }
+
+
 }

@@ -56,4 +56,26 @@ class CustomerService
         return $this->customer->findActiveById($id);
     }
 
+    /**
+     * Vérifie et enregistre un nouveau client.
+     */
+    public function createCustomer(array $data): array
+    {
+        $errors = $this->customer->validate($data);
+
+        if (!empty($errors)) {
+            return [
+                'success' => false,
+                'errors' => $errors,
+            ];
+        }
+
+        $success = $this->customer->create($data);
+
+        return [
+            'success' => $success,
+            'errors' => [],
+        ];
+    }
+
 }

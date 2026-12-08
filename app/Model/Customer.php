@@ -19,6 +19,36 @@ class Customer extends ActiveRecord
     }
 
     /**
+     * Vérifie les données d'un client.
+     * Les règles et les messages d'erreur sont définis ici.
+     */
+    public function validate(array $data): array
+    {
+        $errors = [];
+
+        $firstName = trim((string) ($data['first_name'] ?? ''));
+        $lastName = trim((string) ($data['last_name'] ?? ''));
+        $email = trim((string) ($data['email'] ?? ''));
+
+        // Vérification du prénom
+        if ($firstName === '') {
+            $errors['first_name'] = 'Le prénom est obligatoire.';
+        }
+
+        // Vérification du nom
+        if ($lastName === '') {
+            $errors['last_name'] = 'Le nom est obligatoire.';
+        }
+
+        // Vérification de l'email (facultatif)
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Veuillez saisir une adresse email valide.';
+        }
+
+        return $errors;
+    }
+
+    /**
      * Compte les clients qui ne sont pas supprimés.
      */
     public function countActive(): int
@@ -71,5 +101,27 @@ class Customer extends ActiveRecord
 
         return $customer ?: null;
     }
+
+
+    
+    /**
+     * Enregistre un nouveau client dans la base de données.
+     */
+    public function create(array $data): bool
+    {
+        $query = $this->db->prepare(
+            "INSERT INTO customers (first_name, last_name, phone, email)
+            VALUES (:first_name, :last_name, :phone, :email)"
+        );
+
+        return $query->execute([
+            ':first_name' => trim((string) $data['first_name']),
+            ':last_name' => trim((string) $data['last_name']),
+            ':phone' => trim((string) ($data['phone'] ?? '')) ?: null,
+            ':email' => trim((string) ($data['email'] ?? '')) ?: null,
+        ]);
+    }
+
+
 
 }

@@ -21,6 +21,8 @@ $router->group('', function (Router $router) use ($config) {
 
     // Routes nécessitant une connexion à la base de données.
     if (DatabaseFactory::isEnabled($config)) {
+        $router->get('/customers/create', [CustomerController::class, 'create']);
+        $router->post('/customers', [CustomerController::class, 'store']);
         $router->get('/customers', [CustomerController::class, 'index']);
         $router->get('/customers/@id:[0-9]+', [CustomerController::class, 'show']);
         $router->get('/posts', [PostController::class, 'index']);

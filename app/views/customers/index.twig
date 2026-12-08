@@ -15,6 +15,11 @@
     <p>
         Nombre total de clients : <strong>{{ totalCustomers }}</strong>
     </p>
+    <p>
+        <a href="{{ base_url }}customers/create">
+            + Ajouter un client
+        </a>
+    </p>
 
     {% if customers is empty %}
 

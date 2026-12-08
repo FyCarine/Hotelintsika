@@ -1,4 +1,5 @@
 <?php
+use flight\Engine;
 
 /**
  * Application routes.
@@ -17,10 +18,18 @@ use flight\net\Router;
 $router->group('', function (Router $router) use ($config) {
     $router->get('/', [HomeController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
+    // Routes nécessitant une connexion à la base de données.
     if (DatabaseFactory::isEnabled($config)) {
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+
+        $router->get('/test-db', function () {
+        $db = Flight::db();
+
+        $products = $db->query('SELECT * FROM products')->fetchAll();
+
+        Flight::json($products);
+    });
 
         $router->group('/api', function (Router $router) {
             $router->get('/posts', [PostController::class, 'apiIndex']);

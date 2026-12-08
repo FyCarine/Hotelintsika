@@ -17,3 +17,11 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
+
+# public/*
+# database/*
+# composer.json
+# composer.lock
+# index.php
+# README.md
+# rôle.md

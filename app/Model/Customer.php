@@ -122,6 +122,40 @@ class Customer extends ActiveRecord
         ]);
     }
 
+    public function updateCustomerData(int $id, array $data): bool
+    {
+        $query = $this->db->prepare(
+            "UPDATE customers
+            SET first_name = :first_name,
+                last_name = :last_name,
+                phone = :phone,
+                email = :email,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = :id AND deleted_at IS NULL"
+        );
+
+        return $query->execute([
+            ':first_name' => trim((string) $data['first_name']),
+            ':last_name' => trim((string) $data['last_name']),
+            ':phone' => trim((string) ($data['phone'] ?? '')) ?: null,
+            ':email' => trim((string) ($data['email'] ?? '')) ?: null,
+            ':id' => $id,
+        ]);
+    }
+
+    public function softDelete(int $id): bool
+    {
+        $query = $this->db->prepare(
+            "UPDATE customers
+            SET deleted_at = CURRENT_TIMESTAMP,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = :id AND deleted_at IS NULL"
+        );
+
+        return $query->execute([
+            ':id' => $id,
+        ]);
+    }
 
 
 }

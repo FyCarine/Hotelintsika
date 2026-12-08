@@ -86,6 +86,74 @@ class CustomerController
 
         $this->app->redirect('/customers');
     }
+    public function edit(string $id): void
+    {
+        $customer = $this->customerService->getCustomerDetails((int) $id);
 
+        if ($customer === null) {
+            $this->app->halt(404, 'Client introuvable');
+            return;
+        }
+
+        $this->app->render('customers/edit', [
+            'customer' => $customer,
+            'errors' => [],
+            'old' => $customer,
+        ]);
+    }
+
+    public function update(string $id): void
+    {
+        $data = [
+            'first_name' => $_POST['first_name'] ?? '',
+            'last_name' => $_POST['last_name'] ?? '',
+            'phone' => $_POST['phone'] ?? '',
+            'email' => $_POST['email'] ?? '',
+        ];
+
+        $result = $this->customerService->updateCustomer((int) $id, $data);
+
+        if ($result['notFound']) {
+            $this->app->halt(404, 'Client introuvable');
+            return;
+        }
+
+        if (!$result['success']) {
+            $this->app->render('customers/edit', [
+                'customer' => array_merge(['id' => (int) $id], $data),
+                'errors' => $result['errors'],
+                'old' => $data,
+            ]);
+            return;
+        }
+
+        $this->app->redirect('/customers/' . (int) $id);
+    }
+
+    public function confirmDelete(string $id): void
+    {
+        $customer = $this->customerService->getCustomerDetails((int) $id);
+
+        if ($customer === null) {
+            $this->app->halt(404, 'Client introuvable');
+            return;
+        }
+
+        $this->app->render('customers/delete.twig', [
+            'customer' => $customer,
+        ]);
+    }
+
+    public function destroy(string $id): void
+    {
+        $success = $this->customerService->deleteCustomer((int) $id);
+
+        if (!$success) {
+            $this->app->halt(404, 'Client introuvable');
+            return;
+        }
+
+        $this->app->redirect('/customers');
+    }
 
 }

@@ -78,4 +78,45 @@ class CustomerService
         ];
     }
 
+    public function updateCustomer(int $id, array $data): array
+    {
+        $customer = $this->customer->findActiveById($id);
+
+        if ($customer === null) {
+            return [
+                'success' => false,
+                'errors' => [],
+                'notFound' => true,
+            ];
+        }
+
+        $errors = $this->customer->validate($data);
+
+        if (!empty($errors)) {
+            return [
+                'success' => false,
+                'errors' => $errors,
+                'notFound' => false,
+            ];
+        }
+
+        $success = $this->customer->updateCustomerData($id, $data);
+
+        return [
+            'success' => $success,
+            'errors' => [],
+            'notFound' => false,
+        ];
+    }
+    public function deleteCustomer(int $id): bool
+    {
+        $customer = $this->customer->findActiveById($id);
+
+        if ($customer === null) {
+            return false;
+        }
+
+        return $this->customer->softdelete($id);
+    }
+
 }

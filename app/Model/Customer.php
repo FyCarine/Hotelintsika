@@ -49,4 +49,27 @@ class Customer extends ActiveRecord
 
         return $query->fetchAll();
     }
+
+    /**
+     * Récupère un client par son identifiant.
+     * Ignore les clients supprimés.
+     */
+    public function findActiveById(int $id): ?array
+    {
+        $query = $this->db->prepare(
+            "SELECT *
+            FROM customers
+            WHERE id = :id
+            AND deleted_at IS NULL
+            LIMIT 1"
+        );
+
+        $query->bindValue(':id', $id, \PDO::PARAM_INT);
+        $query->execute();
+
+        $customer = $query->fetch();
+
+        return $customer ?: null;
+    }
+
 }

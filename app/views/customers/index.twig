@@ -41,7 +41,9 @@
                             </td>
 
                             <td style="padding: 12px; border-bottom: 1px solid var(--border);">
-                                {{ customer.first_name }} {{ customer.last_name }}
+                                <a href="{{ base_url }}customers/{{ customer.id }}">
+                                    {{ customer.first_name }} {{ customer.last_name }}
+                                </a>
                             </td>
 
                             <td style="padding: 12px; border-bottom: 1px solid var(--border);">

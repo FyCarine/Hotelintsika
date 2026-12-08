@@ -31,4 +31,22 @@ class CustomerController
 
         $this->app->render('customers/index', $data);
     }
+
+    /**
+     * Affiche les détails d'un client.
+     */
+    public function show(string $id): void
+    {
+        $customer = $this->customerService->getCustomerDetails((int) $id);
+
+        if ($customer === null) {
+            $this->app->halt(404, 'Client introuvable');
+            return;
+        }
+
+        $this->app->render('customers/show', [
+            'customer' => $customer,
+        ]);
+    }
+
 }

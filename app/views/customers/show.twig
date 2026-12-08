@@ -1,0 +1,57 @@
+
+{% extends 'layout.twig' %}
+
+{% block title %}Détail du client - Hotelintsika{% endblock %}
+
+{% block body %}
+
+<div class="card">
+    <h1>Détail du client</h1>
+
+    <p class="muted">Informations personnelles du client.</p>
+
+    <div style="margin-top: 25px;">
+
+        <p>
+            <strong>Identifiant :</strong>
+            {{ customer.id }}
+        </p>
+
+        <p>
+            <strong>Prénom :</strong>
+            {{ customer.first_name }}
+        </p>
+
+        <p>
+            <strong>Nom :</strong>
+            {{ customer.last_name }}
+        </p>
+
+        <p>
+            <strong>Téléphone :</strong>
+            {{ customer.phone ?: 'Non renseigné' }}
+        </p>
+
+        <p>
+            <strong>Email :</strong>
+            {{ customer.email ?: 'Non renseigné' }}
+        </p>
+
+        <p>
+            <strong>Date de création :</strong>
+            {{ customer.created_at }}
+        </p>
+
+        <p>
+            <strong>Dernière modification :</strong>
+            {{ customer.updated_at }}
+        </p>
+
+    </div>
+
+    <a href="{{ base_url }}customers">
+        ← Retour à la liste des clients
+    </a>
+</div>
+
+{% endblock %}

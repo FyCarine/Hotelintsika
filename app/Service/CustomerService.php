@@ -42,4 +42,18 @@ class CustomerService
             'totalCustomers' => $totalCustomers,
         ];
     }
+
+
+    /**
+     * Récupère les informations d'un client.
+     */
+    public function getCustomerDetails(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+
+        return $this->customer->findActiveById($id);
+    }
+
 }

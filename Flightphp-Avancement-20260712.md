@@ -201,13 +201,13 @@ La route reçoit l'adresse puis le contrôleur décide quoi faire,le modele comm
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | 08/12/2026 | ETU 2 |
+| Pagination | [x] | 08/12/2026 | ETU 2 |
+| Détail | [x] | 08/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | ETU 2 |
+| Modification | [x] | 08/12/2026 | ETU 2 |
+| Suppression avec confirmation | [x] | 08/12/2026 | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 

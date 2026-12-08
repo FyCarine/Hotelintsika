@@ -1,27 +1,16 @@
-# Dependencies
 /vendor/
-
-# Environment variables
-.env
-.env.*
-
-# SQLite databases
-*.sqlite
-*.sqlite3
-*.db
-
-# System files
-.DS_Store
-Thumbs.db
-
-# IDE
-.vscode/
-.idea/
-
-# public/*
-# database/*
-# composer.json
-# composer.lock
-# index.php
-# README.md
-# rôle.md
+/composer.lock
+/.vscode/
+/.vagrant/
+/.runway-creds.json
+/app/config/config.php
+/.env
+/database.sqlite
+/app/cache/*
+!/app/cache/.gitkeep
+/app/log/*
+!/app/log/.gitkeep
+/.phpunit.result.cache
+/phpunit.xml
+/coverage/
+/clover.xml

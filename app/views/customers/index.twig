@@ -1,0 +1,85 @@
+
+{% extends 'layout.twig' %}
+
+{% block title %}Gestion des clients - Hotelintsika{% endblock %}
+
+{% block body %}
+
+<div class="card">
+    <h1>Gestion des clients</h1>
+
+    <p class="muted">
+        Liste des clients enregistrés dans Hotelintsika.
+    </p>
+
+    <p>
+        Nombre total de clients : <strong>{{ totalCustomers }}</strong>
+    </p>
+
+    {% if customers is empty %}
+
+        <p>Aucun client enregistré pour le moment.</p>
+
+    {% else %}
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr>
+                        <th style="padding: 12px; border-bottom: 1px solid var(--border);">ID</th>
+                        <th style="padding: 12px; border-bottom: 1px solid var(--border);">Nom</th>
+                        <th style="padding: 12px; border-bottom: 1px solid var(--border);">Téléphone</th>
+                        <th style="padding: 12px; border-bottom: 1px solid var(--border);">Email</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers %}
+                        <tr>
+                            <td style="padding: 12px; border-bottom: 1px solid var(--border);">
+                                {{ customer.id }}
+                            </td>
+
+                            <td style="padding: 12px; border-bottom: 1px solid var(--border);">
+                                {{ customer.first_name }} {{ customer.last_name }}
+                            </td>
+
+                            <td style="padding: 12px; border-bottom: 1px solid var(--border);">
+                                {{ customer.phone ?: 'Non renseigné' }}
+                            </td>
+
+                            <td style="padding: 12px; border-bottom: 1px solid var(--border);">
+                                {{ customer.email ?: 'Non renseigné' }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if totalPages > 1 %}
+            <div style="display: flex; justify-content: center; gap: 15px; margin-top: 25px;">
+
+                {% if currentPage > 1 %}
+                    <a href="{{ base_url }}customers?page={{ currentPage - 1 }}">
+                        ← Précédent
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ currentPage }} / {{ totalPages }}
+                </span>
+
+                {% if currentPage < totalPages %}
+                    <a href="{{ base_url }}customers?page={{ currentPage + 1 }}">
+                        Suivant →
+                    </a>
+                {% endif %}
+
+            </div>
+        {% endif %}
+
+    {% endif %}
+</div>
+
+{% endblock %}

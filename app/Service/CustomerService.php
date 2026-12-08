@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Service;
+
+use App\Model\Customer;
+
+class CustomerService
+{
+    private Customer $customer;
+
+    private int $perPage = 5;
+
+    public function __construct(Customer $customer)
+    {
+        $this->customer = $customer;
+    }
+
+    /**
+     * Prépare les données nécessaires à la liste des clients.
+     */
+    public function getCustomers(int $page): array
+    {
+        $totalCustomers = $this->customer->countActive();
+
+        $totalPages = max(
+            1,
+            (int) ceil($totalCustomers / $this->perPage)
+        );
+
+        // La page doit rester dans les limites disponibles.
+        $page = max(1, min($page, $totalPages));
+
+        return [
+            'customers' => $this->customer->getPaginated(
+                $page,
+                $this->perPage
+            ),
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalCustomers' => $totalCustomers,
+        ];
+    }
+}

@@ -211,7 +211,9 @@ La route reçoit l'adresse puis le contrôleur décide quoi faire,le modele comm
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+On a choisi une architecture MVC avec une couche Service pour organiser le code et séparer les responsabilités. Les contrôleurs gèrent les requêtes, les Services coordonnent les traitements et les Modèles s’occupent de l’accès aux données et de la validation
+
+Les erreurs sont gérées avec des messages adaptés et des réponses appropriées, une page 404 lorsqu’une ressource est introuvable. Les données sont validées côté serveur avant leur enregistrement pour garantir leur fiabilité
 
 ---
 

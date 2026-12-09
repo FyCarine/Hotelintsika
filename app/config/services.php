@@ -22,8 +22,6 @@ use flight\debug\tracy\TracyExtensionLoader;
 use flight\Engine;
 use flight\Session;
 use Tracy\Debugger;
-use Twig\Environment;
-use Twig\Loader\FilesystemLoader;
 
 // Runway loads config.php then services.php for config:get/set. No Engine yet.
 if (!isset($app) || !($app instanceof Engine) || !($config instanceof Config)) {
@@ -62,35 +60,65 @@ if (DatabaseFactory::isEnabled($config)) {
     });
 }
 
+
 // ---------------------------------------------------------------------------
-// Twig
+// PHP Views
 // ---------------------------------------------------------------------------
 $viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
-$twigCache = $projectRoot . $ds . 'app' . $ds . 'cache' . $ds . 'twig';
-if (!is_dir($twigCache)) {
-    mkdir($twigCache, 0775, true);
-}
 
-$loader = new FilesystemLoader($viewsPath);
-$twig = new Environment($loader, [
-    'cache' => $config->isDebug() ? false : $twigCache,
-    'debug' => $config->isDebug(),
-    'auto_reload' => $config->isDebug(),
-]);
+$app->map('render', function (string $template, array $data = []) use (
+    $app,
+    $viewsPath,
+    $config,
+    $nonce
+) {
+    // Normalise le nom du fichier
+    $template = preg_replace('/\.php$/', '', $template);
 
-$twig->addGlobal('csp_nonce', $nonce);
-$twig->addGlobal('app_env', $config->env());
-// Always trailing slash so {{ base_url }}posts joins correctly under subpaths
-$twig->addGlobal('base_url', $config->baseUrl());
+    $viewFile = $viewsPath . DIRECTORY_SEPARATOR
+        . str_replace('/', DIRECTORY_SEPARATOR, $template)
+        . '.php';
 
-// Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
-    // Allow "welcome" or "welcome.twig"
-    if (substr($template, -5) !== '.twig') {
-        $template .= '.twig';
+    if (!is_file($viewFile)) {
+        throw new RuntimeException('Vue introuvable : ' . $template);
     }
-    $app->response()->write($twig->render($template, $data));
+
+    // Variables disponibles dans les vues
+    $data['base_url'] = $config->baseUrl();
+    $data['csp_nonce'] = $nonce;
+    $data['app_env'] = $config->env();
+    $data['pageTitle'] = $data['pageTitle'] ?? 'Hotelintsika';
+
+    // Fonction d'échappement HTML
+    $escape = static function ($value): string {
+        return htmlspecialchars(
+            (string) $value,
+            ENT_QUOTES | ENT_SUBSTITUTE,
+            'UTF-8'
+        );
+    };
+
+    extract($data, EXTR_SKIP);
+
+    // Génère le contenu de la vue
+    ob_start();
+    require $viewFile;
+    $content = ob_get_clean();
+
+    // Génère le layout commun
+    $layoutFile = $viewsPath . DIRECTORY_SEPARATOR . 'layout.php';
+
+    if (is_file($layoutFile)) {
+        ob_start();
+        require $layoutFile;
+        $html = ob_get_clean();
+    } else {
+        $html = $content;
+    }
+
+    $app->response()->write($html);
 });
+
 
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
@@ -118,7 +146,6 @@ $container = new Dice();
 $substitutions = [
     Engine::class => $app,
     Config::class => $config,
-    Environment::class => $twig,
     Session::class => $session,
 ];
 
@@ -132,7 +159,6 @@ $container = $container->addRule('*', [
 
 // Shared rules for classes resolved by name (belt + suspenders)
 $container = $container->addRule(Config::class, ['shared' => true]);
-$container = $container->addRule(Environment::class, ['shared' => true]);
 $container = $container->addRule(Session::class, ['shared' => true]);
 if ($db instanceof SimplePdo) {
     $container = $container->addRule(SimplePdo::class, ['shared' => true]);

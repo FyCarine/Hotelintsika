@@ -139,7 +139,7 @@ class CustomerController
             return;
         }
 
-        $this->app->render('customers/delete.twig', [
+        $this->app->render('customers/delete', [
             'customer' => $customer,
         ]);
     }

@@ -1,113 +1,110 @@
 
+<?php
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+$currentPath = rtrim($currentPath, '/') ?: '/';
+
+$isActive = static function (string $path) use ($currentPath): string {
+    return $currentPath === $path ||
+        ($path !== '/' && strpos($currentPath, $path . '/') === 0)
+        ? 'active'
+        : '';
+};
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $escape($pageTitle) ?> | Hotelintsika</title>
 
-    <style nonce="<?= $escape($csp_nonce) ?>">
-        :root {
-            --bg: #0f1419;
-            --panel: #1a2332;
-            --text: #e7ecf3;
-            --muted: #8b9bb4;
-            --accent: #3d8bfd;
-            --border: #2a3548;
-            --danger: #e05252;
-        }
+    <title><?= $escape($pageTitle ?? 'Hotelintsika') ?> | Hotelintsika</title>
 
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            font-family: system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        a {
-            color: var(--accent);
-            text-decoration: none;
-        }
-
-        a:hover { text-decoration: underline; }
-
-        header {
-            border-bottom: 1px solid var(--border);
-            padding: 1rem 1.5rem;
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            background: var(--panel);
-        }
-
-        header nav {
-            display: flex;
-            gap: 1rem;
-        }
-
-        main {
-            max-width: 850px;
-            margin: 2rem auto;
-            padding: 0 1.5rem;
-        }
-
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-        }
-
-        h1 { margin-top: 0; }
-
-        input {
-            width: 100%;
-            max-width: 450px;
-            padding: 0.65rem;
-            margin-top: 0.3rem;
-            border: 1px solid var(--border);
-            border-radius: 5px;
-        }
-
-        button {
-            padding: 0.65rem 1rem;
-            border: 0;
-            border-radius: 5px;
-            background: var(--accent);
-            color: white;
-            cursor: pointer;
-        }
-
-        .danger { color: var(--danger); }
-        .error { color: #ff7777; }
-        .muted { color: var(--muted); }
-
-        .actions {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-            margin-top: 1.5rem;
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/css/app.css">
 </head>
 
 <body>
-    <header>
-        <strong>Hotelintsika</strong>
+
+<div class="app-shell">
+
+    <!-- Navigation ordinateur -->
+    <aside class="sidebar">
+
+        <a href="/" class="brand">
+            Hotelintsika.
+        </a>
 
         <nav>
-            <a href="<?= $escape($base_url) ?>">Accueil</a>
-            <a href="<?= $escape($base_url) ?>customers">Clients</a>
-        </nav>
-    </header>
+            <a href="/" class="nav-link <?= $isActive('/') ?>">
+                Accueil
+            </a>
 
-    <main>
-        <?= $content ?>
-    </main>
+            <a href="/customers" class="nav-link <?= $isActive('/customers') ?>">
+                Clients
+            </a>
+
+            <a href="/products" class="nav-link <?= $isActive('/products') ?>">
+                Produits
+            </a>
+
+            <a href="/orders" class="nav-link <?= $isActive('/orders') ?>">
+                Commandes
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/profile" class="nav-link <?= $isActive('/profile') ?>">
+                Mon profil
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- Zone principale -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div>
+                <span class="muted">Bienvenue sur</span>
+                <strong>Hotelintsika</strong>
+            </div>
+
+            <a href="/profile" class="btn btn-sm">
+                Mon compte
+            </a>
+        </header>
+
+        <main class="page-content">
+            <?= $content ?>
+        </main>
+
+    </div>
+
+</div>
+
+<!-- Navigation mobile -->
+<nav class="mobile-nav">
+
+    <a href="/" class="<?= $isActive('/') ?>">
+        <span>⌂</span>
+        Accueil
+    </a>
+
+    <a href="/customers" class="<?= $isActive('/customers') ?>">
+        <span>♙</span>
+        Clients
+    </a>
+
+    <a href="/products" class="<?= $isActive('/products') ?>">
+        <span>▣</span>
+        Produits
+    </a>
+
+    <a href="/orders" class="<?= $isActive('/orders') ?>">
+        <span>🛒</span>
+        Commandes
+    </a>
+
+</nav>
+
 </body>
 </html>

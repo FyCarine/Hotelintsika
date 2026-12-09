@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | TiaryXD |
+| ETU 1 (numéro étudiant du membre 1) | 4254 |
+| Membre 2 (user git) | FyCarine |
+| ETU 2 (numéro étudiant du membre 2) | 2804 |
+| Contexte choisi (gargote, papeterie, autre) | gargote |
+| Nom du projet | Hotelintsika |
+| Adresse du dépôt Git | https://github.com/FyCarine/Hotelintsika |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 

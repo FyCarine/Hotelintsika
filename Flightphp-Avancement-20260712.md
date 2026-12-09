@@ -101,53 +101,58 @@ La route reçoit l'adresse puis le contrôleur décide quoi faire,le modele comm
 | Consulter les informations de localisation | Oui | Oui | Oui | Oui |
 | Consulter les moyens de paiement acceptés | Oui | Oui | Oui | Oui |
 | **TABLEAU DE BORD** | | | | |
-| Consulter les commandes du jour | Non | Oui | Oui | Non |
-| Consulter les statistiques et les graphiques | Non | Non | Oui | Non |
-| Suivre les commandes en cours | Non | Oui | Oui | Non |
-| Consulter le chiffre d'affaires journalier, hebdomadaire et mensuel | Non | Non | Oui | Non |
-| Identifier les plats les plus vendus | Non | Non | Oui | Non |
-| Identifier les plats les moins vendus | Non | Non | Oui | Non |
-| Consulter les performances des employés | Non | Non | Oui | Non |
+| Consulter les commandes du jour | Non | Non | Oui | Oui |
+| Consulter les statistiques et les graphiques | Non | Non | Oui | Oui |
+| Suivre les commandes en cours | Non | Oui | Oui | Oui |
+| Consulter le chiffre d'affaires journalier, hebdomadaire et mensuel | Non | Non | Oui | Oui |
+| Identifier les plats les plus vendus | Non | Non | Oui | Oui |
+| Identifier les plats les moins vendus | Non | Non | Oui | Oui |
+| Consulter les performances des employés | Non | Non | Oui | Oui |
+| **MES COMMANDES (employé)** | | | | |
+| Voir les commandes en cours | Non | Oui | Oui | Oui |
+| Voir les commandes du jour | Non | Oui | Oui | Oui |
+| Créer une commande | Non | Oui | Oui | Oui |
+| Modifier le statut d'une commande | Non | Oui | Oui | Oui |
 | **GESTION DES CLIENTS** | | | | |
-| Consulter la liste des clients | Non | Oui | Oui | Non |
-| Ajouter un client | Non | Oui | Oui | Non |
-| Modifier les informations d'un client | Non | Oui | Oui | Non |
-| Supprimer un client | Non | Non | Oui | Non |
+| Consulter la liste des clients | Non | Oui | Oui | Oui |
+| Ajouter un client | Non | Oui | Oui | Oui |
+| Modifier les informations d'un client | Non | Oui | Oui | Oui |
+| Supprimer un client | Non | Non | Oui | Oui |
 | **GESTION DES COMMANDES** | | | | |
-| Créer une commande | Non | Oui | Oui | Non |
-| Consulter une commande | Non | Oui | Oui | Non |
-| Modifier une commande | Non | Oui | Oui | Non |
-| Annuler une commande | Non | Oui | Oui | Non |
-| Ajouter plusieurs plats dans une même commande | Non | Oui | Oui | Non |
-| Calculer automatiquement le montant total | Non | Oui | Oui | Non |
-| Appliquer une réduction autorisée | Non | Oui | Oui | Non |
-| Choisir le type de commande (sur place ou à emporter) | Non | Oui | Oui | Non |
-| Modifier le statut d'une commande | Non | Oui | Oui | Non |
-| Consulter l'historique de ses propres commandes | Non | Oui | Oui | Non |
-| Imprimer ou générer un ticket de commande | Non | Oui | Oui | Non |
+| Créer une commande | Non | Oui | Oui | Oui |
+| Consulter une commande | Non | Oui | Oui | Oui |
+| Modifier une commande | Non | Oui | Oui | Oui |
+| Annuler une commande | Non | Oui | Oui | Oui |
+| Ajouter plusieurs plats dans une même commande | Non | Oui | Oui | Oui |
+| Calculer automatiquement le montant total | Non | Oui | Oui | Oui |
+| Appliquer une réduction autorisée | Non | Oui | Oui | Oui |
+| Choisir le type de commande (sur place ou à emporter) | Non | Oui | Oui | Oui |
+| Modifier le statut d'une commande | Non | Oui | Oui | Oui |
+| Consulter l'historique de ses propres commandes | Non | Oui | Oui | Oui |
+| Imprimer ou générer un ticket de commande | Non | Oui | Oui | Oui |
 | **GESTION DES PRODUITS** | | | | |
 | Consulter la liste des plats | Oui | Oui | Oui | Oui |
-| Ajouter un produit | Non | Non | Oui | Non |
-| Modifier un produit | Non | Non | Oui | Non |
-| Supprimer définitivement un produit | Non | Non | Oui | Non |
-| Gérer les prix des plats | Non | Non | Oui | Non |
-| Activer ou désactiver la disponibilité d'un plat | Non | Non | Oui | Non |
+| Ajouter un produit | Non | Non | Oui | Oui |
+| Modifier un produit | Non | Non | Oui | Oui |
+| Supprimer définitivement un produit | Non | Non | Oui | Oui |
+| Gérer les prix des plats | Non | Non | Oui | Oui |
+| Activer ou désactiver la disponibilité d'un plat | Non | Non | Oui | Oui |
 | **GESTION DES CATÉGORIES** | | | | |
 | Consulter les catégories | Oui | Oui | Oui | Oui |
-| Ajouter une catégorie | Non | Non | Oui | Non |
-| Modifier une catégorie | Non | Non | Oui | Non |
-| Supprimer une catégorie | Non | Non | Oui | Non |
+| Ajouter une catégorie | Non | Non | Oui | Oui |
+| Modifier une catégorie | Non | Non | Oui | Oui |
+| Supprimer une catégorie | Non | Non | Oui | Oui |
 | **GESTION DU STOCK** | | | | |
-| Consulter les quantités disponibles | Non | Oui | Oui | Non |
-| Gérer les quantités disponibles | Non | Non | Oui | Non |
+| Consulter les quantités disponibles | Non | Oui | Oui | Oui |
+| Gérer les quantités disponibles | Non | Non | Oui | Oui |
 | **GESTION DES PROMOTIONS** | | | | |
 | Consulter les promotions | Oui | Oui | Oui | Oui |
-| Créer une promotion | Non | Non | Oui | Non |
-| Modifier et gérer les promotions | Non | Non | Oui | Non |
+| Créer une promotion | Non | Non | Oui | Oui |
+| Modifier et gérer les promotions | Non | Non | Oui | Oui |
 | **RAPPORTS ET FINANCES** | | | | |
-| Consulter les ventes et les recettes | Non | Non | Oui | Non |
-| Gérer les dépenses et les charges de la gargote | Non | Non | Oui | Non |
-| Exporter les rapports en PDF ou Excel | Non | Non | Oui | Non |
+| Consulter les ventes et les recettes | Non | Non | Oui | Oui |
+| Gérer les dépenses et les charges de la gargote | Non | Non | Oui | Oui |
+| Exporter les rapports en PDF ou Excel | Non | Non | Oui | Oui |
 | **GESTION DES UTILISATEURS** | | | | |
 | Créer un compte utilisateur ou gestionnaire | Non | Non | Non | Oui |
 | Consulter les comptes utilisateurs | Non | Non | Non | Oui |
@@ -166,7 +171,7 @@ La route reçoit l'adresse puis le contrôleur décide quoi faire,le modele comm
 | **PROFIL ET PARAMÈTRES** | | | | |
 | Modifier ses propres informations personnelles | Non | Oui | Oui | Oui |
 | Modifier son propre mot de passe | Non | Oui | Oui | Oui |
-| Gérer les paramètres généraux de la gargote | Non | Non | Oui | Non |
+| Gérer les paramètres généraux de la gargote | Non | Non | Oui | Oui |
 | Gérer les paramètres techniques de l'application | Non | Non | Non | Oui |
 | Gérer les paramètres de sécurité des comptes | Non | Non | Non | Oui |
 | Sauvegarder et restaurer les données | Non | Non | Non | Oui |
@@ -217,13 +222,15 @@ La route reçoit l'adresse puis le contrôleur décide quoi faire,le modele comm
 
 ## Étape 7 : Authentification et rôles
 
-| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [x] | 08/12/2026 | 4254 |
+| Connexion avec mot de passe haché | [x] | 08/12/2026 | 4254 |
+| Déconnexion | [x] | 08/12/2026 | 4254 |
+| Protection des pages selon le rôle | [x] | 08/12/2026 | 4254 |
+| Contrôle des droits sur chaque route | [x] | 08/12/2026 | 4254 |
+
+**Test de sécurité réalisé** : connecté en `utilisateur`, accès `/admin` → 403. Le formulaire `/profile` utilise l'ID en session (pas en URL), donc impossible d'éditer un autre compte en changeant l'ID.
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 

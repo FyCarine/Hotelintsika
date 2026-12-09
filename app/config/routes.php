@@ -1,39 +1,37 @@
 <?php
+
+declare(strict_types=1);
+
+use App\Controller\AdminController;
+use App\Controller\AuthController;
+use App\Controller\DashboardController;
+use App\Controller\HomeController;
+use App\Controller\OrdersController;
 use flight\Engine;
 
 /**
- * Application routes.
- *
- * @var \flight\net\Router $router
- * @var \flight\Engine<object> $app
- * @var \App\Utils\Config $config
+ * @var Engine<object> $app
  */
 
-use App\Controller\HomeController;
-use App\Controller\PostController;
-use App\Middleware\SecurityHeadersMiddleware;
-use App\Utils\DatabaseFactory;
-use flight\net\Router;
+// ============ HOME ============
+$app->route('GET /', [HomeController::class, 'index']);
 
-$router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+// ============ AUTH ============
+$app->route('GET /login',      [AuthController::class, 'showLogin']);
+$app->route('POST /login',     [AuthController::class, 'login']);
+$app->route('GET /register',   [AuthController::class, 'showRegister']);
+$app->route('POST /register',  [AuthController::class, 'register']);
+$app->route('POST /logout',    [AuthController::class, 'logout']);
 
-    // Routes nécessitant une connexion à la base de données.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+// ============ PROFIL ============
+$app->route('GET /profile',           [AuthController::class, 'showProfile']);
+$app->route('POST /profile',          [AuthController::class, 'updateProfile']);
+$app->route('POST /profile/password', [AuthController::class, 'updatePassword']);
 
-        $router->get('/test-db', function () {
-        $db = Flight::db();
+// ============ DASHBOARD ============
+$app->route('GET /dashboard', [DashboardController::class, 'index']);
 
-        $products = $db->query('SELECT * FROM products')->fetchAll();
+// ============ ADMIN ============
+$app->route('GET /admin', [AdminController::class, 'index']);
 
-        Flight::json($products);
-    });
-
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
-    }
-}, [SecurityHeadersMiddleware::class]);
+$app->route('GET /orders', [OrdersController::class, 'index']);

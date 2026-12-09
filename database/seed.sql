@@ -15,9 +15,9 @@ INSERT INTO roles (name, description) VALUES
 -- Les mots de passe sont des exemples de hash.
 -- Ils seront remplacés par de vrais hash générés avec PHP.
 INSERT INTO users (role_id, name, email, password) VALUES
-(1, 'Employé', 'employe@hotelintsika.test', 'employe123'),
-(2, 'Gestionnaire', 'gestionnaire@hotelintsika.test', 'gestion123'),
-(3, 'Administrateur', 'admin@hotelintsika.test', 'admin123');
+(1, 'Employé', 'employe@hotelintsika.test', '$2y$10$XBrX/efVvnbd4V4ZefgQs.3Mu3TJdBtsOgv36x8wMtqN4aD/oTYgq'),
+(2, 'Gestionnaire', 'gestionnaire@hotelintsika.test', '$2y$10$hM9usWovbICV5bAltfleyObnBrclz0hxKlMFYqiDSfzHwOrFebuqu'),
+(3, 'Administrateur', 'admin@hotelintsika.test', '$2y$10$cImfG1UPxaUYtQhAetH9gO6nb5fXjXZPUCyjdQdv.BJ.bULoD2kNS');
 
 -- =========================================
 -- CUSTOMERS

@@ -21,17 +21,15 @@ return [
         'base_url' => '/',
         'timezone' => 'UTC',
     ],
-    'database' => [
-        // sqlite (default — works after create-project with no MySQL)
-        // or mysql. Empty string disables DB registration and post/demo routes.
-        'driver' => 'sqlite',
-        'host' => 'localhost',
-        'dbname' => '',
-        'user' => '',
-        'password' => '',
-        'file_path' => __DIR__ . '/../../database.sqlite',
-        'charset' => 'utf8mb4',
-    ],
+'database' => [
+    'driver' => 'sqlite',
+    'host' => 'localhost',
+    'dbname' => '',
+    'user' => '',
+    'password' => '',
+    'file_path' => __DIR__ . '/../../database/database.sqlite',
+    'charset' => 'utf8mb4',
+],
     'session' => [
         'prefix' => 'flight_sess_',
         // null = system temp /flight_sessions (see flightphp/session docs)

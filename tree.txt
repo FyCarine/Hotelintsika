@@ -1,0 +1,49 @@
+📦app
+ ┣ 📂cache
+ ┃ ┣ 📂twig
+ ┃ ┗ 📜.gitkeep
+ ┣ 📂commands
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┗ 📜MigrateCommand.php
+ ┣ 📂config
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┣ 📜bootstrap.php
+ ┃ ┣ 📜config.php
+ ┃ ┣ 📜config_sample.php
+ ┃ ┣ 📜routes.php
+ ┃ ┗ 📜services.php
+ ┣ 📂Controller
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┣ 📜AuthController.php
+ ┃ ┣ 📜HomeController.php
+ ┃ ┗ 📜PostController.php
+ ┣ 📂log
+ ┃ ┗ 📜.gitkeep
+ ┣ 📂Middleware
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┣ 📜AuthMiddleware.php
+ ┃ ┗ 📜SecurityHeadersMiddleware.php
+ ┣ 📂Model
+ ┃ ┣ 📂auth
+ ┃ ┃ ┗ 📜User.php
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┗ 📜Post.php
+ ┣ 📂Utils
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┣ 📜Config.php
+ ┃ ┣ 📜DatabaseFactory.php
+ ┃ ┗ 📜Env.php
+ ┗ 📂views
+ ┃ ┣ 📂auth
+ ┃ ┃ ┣ 📜login.php
+ ┃ ┃ ┗ 📜register.php
+ ┃ ┣ 📂posts
+ ┃ ┃ ┣ 📜index.twig
+ ┃ ┃ ┗ 📜show.twig
+ ┃ ┣ 📜AGENTS.md
+ ┃ ┣ 📜layout.twig
+ ┃ ┗ 📜welcome.twig
+
+📦public
+ ┣ 📜.htaccess
+ ┗ 📜index.php

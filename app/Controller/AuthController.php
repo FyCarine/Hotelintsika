@@ -1,0 +1,209 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Controller;
+
+use App\Middleware\AuthMiddleware;
+use App\Model\Auth\User;
+use App\Service\AuthService;
+use flight\Engine;
+
+class AuthController
+{
+    /** @var Engine<object> */
+    private $app;
+    private AuthService $authService;
+    private User $userModel;
+
+    public function __construct(Engine $app, AuthService $authService, User $userModel)
+    {
+        $this->app = $app;
+        $this->authService = $authService;
+        $this->userModel = $userModel;
+    }
+
+    public function showLogin(): void
+    {
+        $this->app->render('auth/login', [
+            'title'         => 'Connexion',
+            'errors'        => [],
+            'email'         => '',
+            'flash_error'   => $_SESSION['flash_error']   ?? null,
+            'flash_success' => $_SESSION['flash_success'] ?? null,
+        ]);
+        unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+    }
+
+    public function login(): void
+    {
+        $email    = trim((string) ($_POST['email'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        $errors   = [];
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Email invalide.';
+        }
+        if ($password === '') {
+            $errors[] = 'Mot de passe requis.';
+        }
+
+        if (empty($errors)) {
+            $user = $this->authService->attempt($email, $password);
+            if ($user !== null) {
+                session_regenerate_id(true);
+                $_SESSION['user'] = $user;
+                $_SESSION['flash_success'] = 'Bienvenue ' . $user['name'] . ' !';
+                $this->app->redirect('/');
+                return;
+            }
+            $errors[] = 'Email ou mot de passe incorrect.';
+        }
+
+        $this->app->render('auth/login', [
+            'title'         => 'Connexion',
+            'errors'        => $errors,
+            'email'         => $email,
+            'flash_error'   => null,
+            'flash_success' => null,
+        ]);
+    }
+
+    public function showRegister(): void
+    {
+        $this->app->render('auth/register', [
+            'title'         => 'Inscription',
+            'errors'        => [],
+            'name'          => '',
+            'email'         => '',
+            'flash_error'   => $_SESSION['flash_error']   ?? null,
+            'flash_success' => $_SESSION['flash_success'] ?? null,
+        ]);
+        unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+    }
+
+    public function register(): void
+    {
+        $name     = trim((string) ($_POST['name'] ?? ''));
+        $email    = trim((string) ($_POST['email'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        $confirm  = (string) ($_POST['password_confirm'] ?? '');
+
+        $error = $this->authService->register($name, $email, $password, $confirm);
+
+        if ($error === null) {
+            $_SESSION['flash_success'] = 'Compte créé. Vous pouvez vous connecter.';
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $this->app->render('auth/register', [
+            'title'         => 'Inscription',
+            'errors'        => [$error],
+            'name'          => $name,
+            'email'         => $email,
+            'flash_error'   => null,
+            'flash_success' => null,
+        ]);
+    }
+
+    public function logout(): void
+    {
+        $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $p = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+        }
+        session_destroy();
+        $this->app->redirect('/login');
+    }
+
+    public function showProfile(): void
+    {
+        AuthMiddleware::requireLogin($this->app);
+
+        $user = $this->userModel->findById((int) $_SESSION['user']['id']);
+
+        if ($user === null) {
+            $_SESSION = [];
+            session_destroy();
+            $this->app->redirect('/login');
+            return;
+        }
+
+        $this->app->render('auth/profile', [
+            'title'         => 'Mon profil',
+            'user'          => $user,
+            'flash_success' => $_SESSION['flash_success'] ?? null,
+            'flash_error'   => $_SESSION['flash_error']   ?? null,
+        ]);
+        unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+    }
+
+    public function updateProfile(): void
+    {
+        AuthMiddleware::requireLogin($this->app);
+
+        $id     = (int) $_SESSION['user']['id'];
+        $name   = trim((string) ($_POST['name'] ?? ''));
+        $email  = trim((string) ($_POST['email'] ?? ''));
+        $errors = [];
+
+        if ($name === '') {
+            $errors[] = 'Nom requis.';
+        }
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Email invalide.';
+        }
+
+        if (empty($errors)) {
+            $existing = $this->userModel->findByEmail($email);
+            if ($existing !== null && (int) $existing['id'] !== $id) {
+                $errors[] = 'Cet email est déjà utilisé.';
+            }
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['flash_error'] = implode(' ', $errors);
+            $this->app->redirect('/profile');
+            return;
+        }
+
+        $this->userModel->updateProfile($id, $name, $email);
+        $_SESSION['user']['name'] = $name;
+        $_SESSION['flash_success'] = 'Profil mis à jour.';
+        $this->app->redirect('/profile');
+    }
+
+    public function updatePassword(): void
+    {
+        AuthMiddleware::requireLogin($this->app);
+
+        $id      = (int) $_SESSION['user']['id'];
+        $current = (string) ($_POST['current_password'] ?? '');
+        $new     = (string) ($_POST['new_password'] ?? '');
+        $confirm = (string) ($_POST['new_password_confirm'] ?? '');
+        $errors  = [];
+
+        $user = $this->userModel->findById($id);
+        if ($user === null || !password_verify($current, $user['password'])) {
+            $errors[] = 'Mot de passe actuel incorrect.';
+        }
+        if (strlen($new) < 8) {
+            $errors[] = 'Nouveau mot de passe : 8 caractères minimum.';
+        }
+        if ($new !== $confirm) {
+            $errors[] = 'La confirmation ne correspond pas.';
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['flash_error'] = implode(' ', $errors);
+            $this->app->redirect('/profile');
+            return;
+        }
+
+        $this->userModel->updatePassword($id, password_hash($new, PASSWORD_DEFAULT));
+        $_SESSION['flash_success'] = 'Mot de passe modifié.';
+        $this->app->redirect('/profile');
+    }
+}

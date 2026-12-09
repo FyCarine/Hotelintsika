@@ -11,6 +11,14 @@ $isActive = static function (string $path) use ($currentPath): string {
 };
 ?>
 
+<?php
+/**
+ * Layout principal.
+ * Variables attendues :
+ *   - $title   (string|null)
+ *   - $content (string)  HTML de la vue enfant (obligatoire)
+ */
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>

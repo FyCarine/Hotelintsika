@@ -8,6 +8,7 @@ use App\Controller\DashboardController;
 use App\Controller\HomeController;
 use App\Controller\OrdersController;
 use flight\Engine;
+use App\Controller\CategoryController;
 
 /**
  * @var Engine<object> $app
@@ -40,6 +41,41 @@ $app->route('POST /logout',    [AuthController::class, 'logout']);
         $router->get('/customers/@id:[0-9]+', [CustomerController::class, 'show']);
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+
+        // ==============================
+        // CATÉGORIES
+        // ==============================
+
+        $router->get('/categories', [
+            CategoryController::class,
+            'index'
+        ]);
+
+        $router->get('/categories/create', [
+            CategoryController::class,
+            'create'
+        ]);
+
+        $router->post('/categories', [
+            CategoryController::class,
+            'store'
+        ]);
+
+        $router->get('/categories/@id:[0-9]+/edit', [
+            CategoryController::class,
+            'edit'
+        ]);
+
+        $router->post('/categories/@id:[0-9]+', [
+            CategoryController::class,
+            'update'
+        ]);
+
+        $router->post('/categories/@id:[0-9]+/delete', [
+            CategoryController::class,
+            'destroy'
+        ]);
+
     }
 // ============ PROFIL ============
 $app->route('GET /profile',           [AuthController::class, 'showProfile']);

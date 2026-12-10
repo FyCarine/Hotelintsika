@@ -26,10 +26,10 @@ class CategoryController
      */
     public function index(): void
     {
-        AuthMiddleware::requireRole([
-            'gestionnaire',
-            'administrateur'
-        ]);
+    AuthMiddleware::requireRole($this->app, [
+        'gestionnaire',
+        'administrateur'
+    ]);
 
         $data = $this->categoryService->getCategories();
 
@@ -41,10 +41,10 @@ class CategoryController
      */
     public function create(): void
     {
-        AuthMiddleware::requireRole([
-            'gestionnaire',
-            'administrateur'
-        ]);
+    AuthMiddleware::requireRole($this->app, [
+        'gestionnaire',
+        'administrateur'
+    ]);
 
         $this->app->render('categories/create', [
             'errors' => [],
@@ -57,11 +57,10 @@ class CategoryController
      */
     public function store(): void
     {
-        AuthMiddleware::requireRole([
-            'gestionnaire',
-            'administrateur'
-        ]);
-
+    AuthMiddleware::requireRole($this->app, [
+        'gestionnaire',
+        'administrateur'
+    ]);
         $result = $this->categoryService->createCategory($_POST);
 
         if (!$result['success']) {
@@ -80,7 +79,7 @@ class CategoryController
      */
     public function edit(int $id): void
     {
-        AuthMiddleware::requireRole([
+        AuthMiddleware::requireRole($this->app, [
             'gestionnaire',
             'administrateur'
         ]);
@@ -104,10 +103,10 @@ class CategoryController
      */
     public function update(int $id): void
     {
-        AuthMiddleware::requireRole([
-            'gestionnaire',
-            'administrateur'
-        ]);
+    AuthMiddleware::requireRole($this->app, [
+        'gestionnaire',
+        'administrateur'
+    ]);
 
         $result = $this->categoryService->updateCategory($id, $_POST);
 
@@ -135,10 +134,10 @@ class CategoryController
      */
     public function destroy(int $id): void
     {
-        AuthMiddleware::requireRole([
-            'gestionnaire',
-            'administrateur'
-        ]);
+       AuthMiddleware::requireRole($this->app, [
+        'gestionnaire',
+        'administrateur'
+    ]);
 
         $result = $this->categoryService->deleteCategory($id);
 

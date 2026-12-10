@@ -13,7 +13,6 @@ use flight\Engine;
  * @var Engine<object> $app
  */
 
-use App\Controller\HomeController;
 use App\Controller\PostController;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
@@ -41,6 +40,7 @@ $app->route('POST /logout',    [AuthController::class, 'logout']);
         $router->get('/customers/@id:[0-9]+', [CustomerController::class, 'show']);
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+    }
 // ============ PROFIL ============
 $app->route('GET /profile',           [AuthController::class, 'showProfile']);
 $app->route('POST /profile',          [AuthController::class, 'updateProfile']);

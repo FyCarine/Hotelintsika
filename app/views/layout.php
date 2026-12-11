@@ -102,6 +102,11 @@ $isActive = static function (string $path) use ($currentPath): string {
         Clients
     </a>
 
+    <a href="/categories" class="<?= $isActive('/categories') ?>">
+        <span>▣</span>
+        Produits
+    </a>
+
     <a href="/products" class="<?= $isActive('/products') ?>">
         <span>▣</span>
         Produits

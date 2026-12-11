@@ -9,6 +9,7 @@ use App\Controller\HomeController;
 use App\Controller\OrdersController;
 use flight\Engine;
 use App\Controller\CategoryController;
+use App\Controller\ProductController;
 
 /**
  * @var Engine<object> $app
@@ -41,7 +42,15 @@ $app->route('POST /logout',    [AuthController::class, 'logout']);
         $router->get('/customers/@id:[0-9]+', [CustomerController::class, 'show']);
         $router->get('/posts', [PostController::class, 'index']);
         $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+        // Routes des produits
+        $router->get('/products', [ProductController::class, 'index']);
+        $router->get('/products/create', [ProductController::class, 'create']);
+        $router->post('/products', [ProductController::class, 'store']);
 
+        $router->get('/products/@id:[0-9]+', [ProductController::class, 'show']);
+        $router->get('/products/@id:[0-9]+/edit', [ProductController::class, 'edit']);
+        $router->post('/products/@id:[0-9]+', [ProductController::class, 'update']);
+        $router->post('/products/@id:[0-9]+/delete', [ProductController::class, 'destroy']);
         // ==============================
         // CATÉGORIES
         // ==============================

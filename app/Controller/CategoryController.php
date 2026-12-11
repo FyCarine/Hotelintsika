@@ -77,8 +77,9 @@ class CategoryController
     /**
      * Formulaire de modification
      */
-    public function edit(int $id): void
+    public function edit(string $id): void
     {
+        $id = (int) $id;
         AuthMiddleware::requireRole($this->app, [
             'gestionnaire',
             'administrateur'
@@ -101,8 +102,9 @@ class CategoryController
     /**
      * Mise à jour d'une catégorie
      */
-    public function update(int $id): void
+    public function update(string $id): void
     {
+        $id = (int) $id;
     AuthMiddleware::requireRole($this->app, [
         'gestionnaire',
         'administrateur'
@@ -132,8 +134,9 @@ class CategoryController
     /**
      * Suppression d'une catégorie
      */
-    public function destroy(int $id): void
+    public function destroy(string $id): void
     {
+        $id = (int) $id;
        AuthMiddleware::requireRole($this->app, [
         'gestionnaire',
         'administrateur'

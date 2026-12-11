@@ -15,7 +15,6 @@ class Category extends ActiveRecord
     public function __construct(SimplePdo $databaseConnection)
     {
         parent::__construct($databaseConnection, 'categories');
-
         $this->db = $databaseConnection;
     }
 
@@ -26,27 +25,26 @@ class Category extends ActiveRecord
     {
         $errors = [];
 
-        $name = trim($data['name'] ?? '');
-        $description = trim($data['description'] ?? '');
+        $name = trim((string) ($data['name'] ?? ''));
+        $description = trim((string) ($data['description'] ?? ''));
 
         if ($name === '') {
             $errors['name'] = 'Le nom de la catégorie est obligatoire.';
         } elseif (mb_strlen($name) > 100) {
             $errors['name'] = 'Le nom ne doit pas dépasser 100 caractères.';
         } else {
-            $sql = 'SELECT id FROM categories WHERE name = :name';
+            $sql = "SELECT id FROM categories WHERE name = :name";
             $params = [':name' => $name];
 
             if ($excludeId !== null) {
-                $sql .= ' AND id != :id';
+                $sql .= " AND id != :id";
                 $params[':id'] = $excludeId;
             }
 
-            $sql .= ' LIMIT 1';
+            $query = $this->db->prepare($sql);
+            $query->execute($params);
 
-            $existing = $this->db->fetchRow($sql, $params);
-
-            if ($existing !== false && $existing !== null) {
+            if ($query->fetch(PDO::FETCH_ASSOC)) {
                 $errors['name'] = 'Cette catégorie existe déjà.';
             }
         }
@@ -59,17 +57,13 @@ class Category extends ActiveRecord
     }
 
     /**
-     * Récupère toutes les catégories avec le nombre de produits associés.
+     * Récupère toutes les catégories.
      */
     public function getAll(): array
     {
         $sql = "
             SELECT
-                c.id,
-                c.name,
-                c.description,
-                c.created_at,
-                c.updated_at,
+                c.*,
                 COUNT(p.id) AS product_count
             FROM categories c
             LEFT JOIN products p ON p.category_id = c.id
@@ -77,38 +71,32 @@ class Category extends ActiveRecord
             ORDER BY c.name ASC
         ";
 
-        $rows = $this->db->fetchAll($sql);
+        $query = $this->db->query($sql);
 
-        return $this->normalizeRows($rows);
+        return $query->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**
-     * Récupère une catégorie par son identifiant.
+     * Recherche une catégorie par son identifiant.
      */
     public function findById(int $id): ?array
     {
         $sql = "
             SELECT
-                c.id,
-                c.name,
-                c.description,
-                c.created_at,
-                c.updated_at,
+                c.*,
                 COUNT(p.id) AS product_count
             FROM categories c
             LEFT JOIN products p ON p.category_id = c.id
             WHERE c.id = :id
             GROUP BY c.id
-            LIMIT 1
         ";
 
-        $row = $this->db->fetchRow($sql, [':id' => $id]);
+        $query = $this->db->prepare($sql);
+        $query->execute([':id' => $id]);
 
-        if (!$row) {
-            return null;
-        }
+        $category = $query->fetch(PDO::FETCH_ASSOC);
 
-        return $this->normalizeRow($row);
+        return $category ?: null;
     }
 
     /**
@@ -117,16 +105,26 @@ class Category extends ActiveRecord
     public function create(array $data): bool
     {
         $sql = "
-            INSERT INTO categories (name, description, created_at, updated_at)
-            VALUES (:name, :description, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            INSERT INTO categories (
+                name,
+                description,
+                created_at,
+                updated_at
+            )
+            VALUES (
+                :name,
+                :description,
+                CURRENT_TIMESTAMP,
+                CURRENT_TIMESTAMP
+            )
         ";
 
-        $stmt = $this->db->runQuery($sql, [
-            ':name' => trim($data['name']),
-            ':description' => trim($data['description'] ?? ''),
-        ]);
+        $query = $this->db->prepare($sql);
 
-        return $stmt !== false;
+        return $query->execute([
+            ':name' => trim((string) $data['name']),
+            ':description' => trim((string) ($data['description'] ?? '')),
+        ]);
     }
 
     /**
@@ -143,30 +141,36 @@ class Category extends ActiveRecord
             WHERE id = :id
         ";
 
-        $stmt = $this->db->runQuery($sql, [
-            ':name' => trim($data['name']),
-            ':description' => trim($data['description'] ?? ''),
+        $query = $this->db->prepare($sql);
+
+        return $query->execute([
+            ':name' => trim((string) $data['name']),
+            ':description' => trim((string) ($data['description'] ?? '')),
             ':id' => $id,
         ]);
-
-        return $stmt !== false;
     }
 
     /**
-     * Vérifie si une catégorie possède des produits.
+     * Vérifie si une catégorie contient des produits.
      */
     public function hasProducts(int $id): bool
     {
-        $row = $this->db->fetchRow(
-            'SELECT COUNT(*) AS total FROM products WHERE category_id = :id',
-            [':id' => $id]
-        );
+        $sql = "
+            SELECT COUNT(*) AS total
+            FROM products
+            WHERE category_id = :id
+        ";
 
-        return (int) ($row['total'] ?? 0) > 0;
+        $query = $this->db->prepare($sql);
+        $query->execute([':id' => $id]);
+
+        $result = $query->fetch(PDO::FETCH_ASSOC);
+
+        return (int) ($result['total'] ?? 0) > 0;
     }
 
     /**
-     * Supprime une catégorie sans produits associés.
+     * Supprime une catégorie vide.
      */
     public function deleteCategory(int $id): bool
     {
@@ -174,34 +178,10 @@ class Category extends ActiveRecord
             return false;
         }
 
-        $stmt = $this->db->runQuery(
-            'DELETE FROM categories WHERE id = :id',
-            [':id' => $id]
-        );
+        $sql = "DELETE FROM categories WHERE id = :id";
 
-        return $stmt !== false;
-    }
+        $query = $this->db->prepare($sql);
 
-    /**
-     * Convertit les résultats SimplePdo en tableaux.
-     */
-    private function normalizeRows(array $rows): array
-    {
-        $result = [];
-
-        foreach ($rows as $row) {
-            $result[] = $this->normalizeRow($row);
-        }
-
-        return $result;
-    }
-
-    private function normalizeRow($row): array
-    {
-        if ($row instanceof \flight\util\Collection) {
-            return $row->getData();
-        }
-
-        return (array) $row;
+        return $query->execute([':id' => $id]);
     }
 }

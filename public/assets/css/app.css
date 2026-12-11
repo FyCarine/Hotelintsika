@@ -1140,3 +1140,328 @@ tbody tr:last-child td {
         box-sizing: border-box;
     }
 }
+
+/* =====================================
+   CATEGORIES & PRODUCTS - COMPACT CARDS
+===================================== */
+
+.management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.management-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid rgba(255,255,255,.65);
+    border-radius: 20px;
+    background: rgba(255,255,255,.42);
+    transition: .25s ease;
+}
+
+.management-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255,255,255,.75);
+    box-shadow: 0 10px 25px rgba(70,55,45,.07);
+}
+
+.management-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.management-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: #171614;
+    color: white;
+    font-size: 20px;
+}
+
+.management-count {
+    font-size: 11px;
+    color: #81766e;
+    background: rgba(120,100,80,.09);
+    padding: 7px 10px;
+    border-radius: 20px;
+}
+
+.management-card-content h3 {
+    margin: 0 0 7px;
+    font-size: 16px;
+    color: #252321;
+}
+
+.management-card-content p {
+    margin: 0;
+    color: #81766e;
+    font-size: 12px;
+    line-height: 1.6;
+    min-height: 38px;
+}
+
+.management-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid rgba(120,100,80,.12);
+    margin-top: 18px;
+    padding-top: 13px;
+}
+
+.management-actions form {
+    margin: 0;
+}
+
+.management-edit,
+.management-delete,
+.management-disabled {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.management-edit {
+    color: #252321;
+}
+
+.management-delete {
+    color: #a64c42;
+}
+
+.management-disabled {
+    color: #aaa19a;
+    cursor: not-allowed;
+    font-size: 10px;
+}
+
+/* FILTRES */
+
+.product-filters-section {
+    margin-bottom: 22px;
+}
+
+.product-filters {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr auto;
+    align-items: end;
+    gap: 14px;
+}
+
+.product-filters .form-group {
+    margin: 0;
+}
+
+.product-filters label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #655c55;
+}
+
+.product-filters input,
+.product-filters select {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid rgba(120,100,80,.2);
+    border-radius: 12px;
+    background: rgba(255,255,255,.6);
+    color: #252321;
+    outline: none;
+}
+
+.product-filters input:focus,
+.product-filters select:focus {
+    border-color: #81766e;
+}
+
+.product-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.product-filter-actions .btn-primary {
+    padding: 12px 17px;
+    border: 0;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.filter-reset {
+    color: #81766e;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* CARDS PRODUITS */
+
+.products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.product-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.product-image {
+    position: relative;
+    height: 155px;
+    overflow: hidden;
+    background: #e9e3dc;
+}
+
+.product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s ease;
+}
+
+.product-card:hover .product-image img {
+    transform: scale(1.04);
+}
+
+.product-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #a69a8e;
+}
+
+.product-image-placeholder span {
+    font-size: 35px;
+}
+
+.product-image-placeholder small {
+    font-size: 11px;
+}
+
+.product-status {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.product-status.available {
+    color: #356c4b;
+    background: #e1f1e5;
+}
+
+.product-status.unavailable {
+    color: #984c45;
+    background: #f7e4e1;
+}
+
+.product-card-content {
+    padding: 15px;
+}
+
+.product-category {
+    display: inline-block;
+    margin-bottom: 7px;
+    color: #8c8178;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+}
+
+.product-card-content h3 {
+    margin: 0 0 17px;
+    color: #252321;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.product-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-top: 1px solid rgba(120,100,80,.12);
+    padding-top: 12px;
+}
+
+.product-price {
+    color: #252321;
+    font-size: 16px;
+}
+
+.product-price small {
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.product-details-link {
+    color: #655c55;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.product-details-link:hover,
+.management-edit:hover,
+.management-delete:hover {
+    text-decoration: underline;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .management-grid,
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .management-grid,
+    .products-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .product-filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .product-image {
+        height: 190px;
+    }
+}

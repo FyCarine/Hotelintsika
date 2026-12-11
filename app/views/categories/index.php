@@ -1,91 +1,125 @@
+
 <?php
+$pageTitle = 'Catégories';
+
 $categories = $categories ?? [];
 $errors = $errors ?? [];
 ?>
 
-<div class="page-header">
-    <div>
-        <h1>Catégories</h1>
-        <p>Gérez les catégories de vos produits.</p>
-    </div>
+<div class="customers-page">
 
-    <a href="/categories/create" class="btn btn-primary">
-        + Ajouter une catégorie
-    </a>
-</div>
-
-<?php if (!empty($errors)): ?>
-    <div class="alert alert-danger">
-        <?php foreach ($errors as $error): ?>
-            <p><?= $escape($error) ?></p>
-        <?php endforeach; ?>
-    </div>
-<?php endif; ?>
-
-<div class="card">
-    <div class="card-header">
-        <h2>Liste des catégories</h2>
-        <span><?= count($categories) ?> catégorie(s)</span>
-    </div>
-
-    <?php if (empty($categories)): ?>
-        <div class="empty-state">
-            <p>Aucune catégorie enregistrée.</p>
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">GESTION DU MENU</span>
+            <h1>Catégories</h1>
+            <p>Organisez les produits de votre établissement.</p>
         </div>
-    <?php else: ?>
-        <div class="table-responsive">
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Nom</th>
-                        <th>Description</th>
-                        <th>Produits</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
 
-                <tbody>
-                    <?php foreach ($categories as $category): ?>
-                        <tr>
-                            <td>
-                                <strong>
-                                    <?= $escape($category['name']) ?>
-                                </strong>
-                            </td>
+        <a href="<?= $escape($base_url) ?>categories/create"
+           class="btn-primary">
+            <span>+</span>
+            Ajouter une catégorie
+        </a>
+    </div>
 
-                            <td>
-                                <?= $escape($category['description'] ?? '') ?>
-                            </td>
+    <div class="customers-summary">
+        <div class="summary-icon">▦</div>
+        <div>
+            <span>Total des catégories</span>
+            <strong><?= count($categories) ?></strong>
+        </div>
+    </div>
 
-                            <td>
-                                <?= (int) ($category['product_count'] ?? 0) ?>
-                            </td>
+    <?php if (!empty($errors)): ?>
+        <div class="error">
+            <?php foreach ($errors as $error): ?>
+                <p><?= $escape($error) ?></p>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 
-                            <td class="actions">
-                                <a
-                                    href="/categories/<?= (int) $category['id'] ?>/edit"
-                                    class="btn btn-secondary"
-                                >
-                                    Modifier
-                                </a>
+    <section class="customers-section">
 
-                                <form
-                                    method="POST"
-                                    action="/categories/<?= (int) $category['id'] ?>/delete"
-                                    onsubmit="return confirm('Voulez-vous vraiment supprimer cette catégorie ?');"
-                                >
-                                    <button
-                                        type="submit"
-                                        class="btn btn-danger"
-                                    >
+        <div class="section-heading">
+            <h2>Vos catégories</h2>
+            <p>Retrouvez ici les différentes catégories de votre menu.</p>
+        </div>
+
+        <?php if (empty($categories)): ?>
+
+            <div class="empty-state">
+                <h3>Aucune catégorie enregistrée</h3>
+                <p>Ajoutez votre première catégorie pour organiser vos produits.</p>
+            </div>
+
+        <?php else: ?>
+
+            <div class="management-grid">
+
+                <?php foreach ($categories as $category): ?>
+
+                    <?php
+                    $productCount = (int) ($category['product_count'] ?? 0);
+                    ?>
+
+                    <article class="management-card category-card">
+
+                        <div class="management-card-top">
+                            <div class="management-icon">▦</div>
+
+                            <span class="management-count">
+                                <?= $productCount ?>
+                                produit<?= $productCount > 1 ? 's' : '' ?>
+                            </span>
+                        </div>
+
+                        <div class="management-card-content">
+                            <h3><?= $escape($category['name']) ?></h3>
+
+                            <p>
+                                <?= !empty($category['description'])
+                                    ? $escape($category['description'])
+                                    : 'Aucune description renseignée.' ?>
+                            </p>
+                        </div>
+
+                        <div class="management-actions">
+
+                            <a href="<?= $escape($base_url) ?>categories/<?= (int) $category['id'] ?>/edit"
+                               class="management-edit">
+                                Modifier
+                            </a>
+
+                            <?php if ($productCount === 0): ?>
+
+                                <form method="POST"
+                                      action="<?= $escape($base_url) ?>categories/<?= (int) $category['id'] ?>/delete"
+                                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette catégorie ?');">
+
+                                    <button type="submit" class="management-delete">
                                         Supprimer
                                     </button>
                                 </form>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-    <?php endif; ?>
+
+                            <?php else: ?>
+
+                                <span class="management-disabled"
+                                      title="Cette catégorie contient des produits.">
+                                    Suppression impossible
+                                </span>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                    </article>
+
+                <?php endforeach; ?>
+
+            </div>
+
+        <?php endif; ?>
+
+    </section>
+
 </div>

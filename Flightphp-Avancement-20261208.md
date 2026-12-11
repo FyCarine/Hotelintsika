@@ -69,14 +69,14 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 4254 | 11/12/2026 |
+| Création d'une commande avec plusieurs lignes | [x] | 4254 | 11/12/2026 |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 4254 | 11/12/2026 |
+| Total de la commande recalculé à chaque modification des lignes | [x] | 4254 | 11/12/2026 |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [x] | 4254 | 11/12/2026 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 4254 | 11/12/2026 |
+| Un utilisateur ne modifie que ses propres commandes | [x] | 4254 | 11/12/2026 |
+| Annulation d'une commande par le gestionnaire | [x] | 4254 | 11/12/2026 |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
 
@@ -157,23 +157,23 @@
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** On a essayer de mofifer le profil et apres on a changer le champ dans inspecter et ca n'a pas marche
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
+- [x] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Message de succès et d'erreur après chaque action
 - [ ] Indicateur de chargement ou retour visuel après une action
 - [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
+- [x] Aucune trace technique affichée à l'utilisateur
 - [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
 **Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
@@ -198,20 +198,20 @@
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
 - [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] S'inscrire, puis se connecter
+- [x] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
+- [x] Créer une commande de deux lignes pour ce client
+- [x] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
+- [x] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
+- [x] Supprimer un élément avec confirmation et vérifier le comportement des données liées
+- [x] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
+- [x] Changer son mot de passe en saisissant l'ancien
 
 **Adresse du dernier commit : …**
 

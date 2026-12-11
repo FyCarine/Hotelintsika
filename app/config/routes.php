@@ -6,7 +6,7 @@ use App\Controller\AdminController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\HomeController;
-use App\Controller\OrdersController;
+use App\Controller\OrderController;
 use flight\Engine;
 use App\Controller\CategoryController;
 use App\Controller\ProductController;
@@ -97,4 +97,9 @@ $app->route('GET /dashboard', [DashboardController::class, 'index']);
 // ============ ADMIN ============
 $app->route('GET /admin', [AdminController::class, 'index']);
 
-$app->route('GET /orders', [OrdersController::class, 'index']);
+$app->route('GET /orders',       [OrderController::class, 'index']);
+$app->route('GET /orders/create', [OrderController::class, 'create']);
+$app->route('GET /orders/@id',   [OrderController::class, 'show']);
+$app->route('POST /orders',       [OrderController::class, 'store']);
+$app->route('POST /orders/@id/status', [OrderController::class, 'updateStatus']);
+$app->route('POST /orders/@id/cancel', [OrderController::class, 'cancel']);

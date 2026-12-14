@@ -5,19 +5,23 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\CustomerService;
+use App\Service\AuditLogService;
 use flight\Engine;
 
 class CustomerController
 {
     private Engine $app;
     private CustomerService $customerService;
+    private AuditLogService $auditLogService;
 
     public function __construct(
         Engine $app,
-        CustomerService $customerService
+        CustomerService $customerService,
+        AuditLogService $auditLogService
     ) {
         $this->app = $app;
         $this->customerService = $customerService;
+        $this->auditLogService = $auditLogService;
     }
 
     /**
@@ -48,7 +52,6 @@ class CustomerController
             'customer' => $customer,
         ]);
     }
-
 
     /**
      * Affiche le formulaire de création.
@@ -86,6 +89,10 @@ class CustomerController
 
         $this->app->redirect('/customers');
     }
+
+    /**
+     * Affiche le formulaire de modification.
+     */
     public function edit(string $id): void
     {
         $customer = $this->customerService->getCustomerDetails((int) $id);
@@ -102,6 +109,9 @@ class CustomerController
         ]);
     }
 
+    /**
+     * Traite la modification d'un client.
+     */
     public function update(string $id): void
     {
         $data = [
@@ -124,12 +134,16 @@ class CustomerController
                 'errors' => $result['errors'],
                 'old' => $data,
             ]);
+
             return;
         }
 
         $this->app->redirect('/customers/' . (int) $id);
     }
 
+    /**
+     * Affiche la confirmation de suppression.
+     */
     public function confirmDelete(string $id): void
     {
         $customer = $this->customerService->getCustomerDetails((int) $id);
@@ -144,16 +158,45 @@ class CustomerController
         ]);
     }
 
+    /**
+     * Supprime un client et enregistre l'action.
+     */
     public function destroy(string $id): void
     {
-        $success = $this->customerService->deleteCustomer((int) $id);
+        $customerId = (int) $id;
 
-        if (!$success) {
+        // Récupération du client avant suppression
+        $customer = $this->customerService->getCustomerDetails($customerId);
+
+        if ($customer === null) {
             $this->app->halt(404, 'Client introuvable');
             return;
         }
 
+        // Suppression du client
+        $success = $this->customerService->deleteCustomer($customerId);
+
+        if (!$success) {
+            $this->app->halt(404, 'Impossible de supprimer ce client.');
+            return;
+        }
+
+        // Enregistrement dans le journal d'activité
+        $userId = $_SESSION['user']['id'] ?? null;
+
+        $this->auditLogService->log(
+            $userId !== null ? (int) $userId : null,
+            'delete',
+            'customer',
+            $customerId,
+            'Suppression du client : '
+                . ($customer['first_name'] ?? '')
+                . ' '
+                . ($customer['last_name'] ?? '')
+                . ' (ID : ' . $customerId . ')'
+        );
+
+        // Redirection après suppression
         $this->app->redirect('/customers');
     }
-
 }

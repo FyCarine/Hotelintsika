@@ -130,3 +130,50 @@ CREATE INDEX idx_orders_customer_id ON orders(customer_id);
 CREATE INDEX idx_orders_user_id ON orders(user_id);
 CREATE INDEX idx_order_lines_order_id ON order_lines(order_id);
 CREATE INDEX idx_order_lines_product_id ON order_lines(product_id);
+
+-- =========================================
+-- TABLE : password_resets (mot de passe oublié)
+-- =========================================
+CREATE TABLE password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    used_at INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_resets_token ON password_resets(token_hash);
+CREATE INDEX idx_resets_user ON password_resets(user_id);
+
+-- =========================================
+-- TABLE : email_verifications (vérification email)
+-- =========================================
+CREATE TABLE email_verifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    token_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    used_at INTEGER,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE INDEX idx_email_verif_token ON email_verifications(token_hash);
+CREATE INDEX idx_email_verif_user ON email_verifications(user_id);
+
+-- =========================================
+-- TABLE : order_status_history (historique commandes)
+-- =========================================
+CREATE TABLE order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    old_status TEXT,
+    new_status TEXT NOT NULL,
+    changed_by INTEGER NOT NULL,
+    changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+CREATE INDEX idx_order_history_order ON order_status_history(order_id);
+
+ALTER TABLE users ADD COLUMN email_verified_at TEXT;

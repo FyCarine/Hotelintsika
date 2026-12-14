@@ -9,7 +9,21 @@
 <?php if (!empty($flash_success)): ?><div class="flash success"><?= htmlspecialchars($flash_success) ?></div><?php endif; ?>
 <?php if (!empty($flash_error)): ?><div class="flash error"><?= htmlspecialchars($flash_error) ?></div><?php endif; ?>
 
-<form method="post" action="/profile">
+<h2>Informations</h2>
+
+    <p>
+        <strong>Email :</strong> <?= htmlspecialchars($user['email']) ?>
+        <?php if (!empty($user['email_verified_at'])): ?>
+            <span style="color: #7ee787;">✅ vérifié</span>
+        <?php else: ?>
+            <span style="color: #ffa198;">❌ non vérifié</span>
+            <form method="post" action="<?= htmlspecialchars($base_url ?? '/') ?>resend-verification" style="display: inline; margin: 0;">
+                <button type="submit" style="margin: 0; padding: 4px 10px; font-size: 0.8rem;">Renvoyer le lien</button>
+            </form>
+        <?php endif; ?>
+    </p>
+
+    <form method="post" action="/profile">
     <label>Nom <input type="text" name="name" value="<?= htmlspecialchars($user['name'] ?? '') ?>" required></label>
     <label>Email <input type="email" name="email" value="<?= htmlspecialchars($user['email'] ?? '') ?>" required></label>
     <button type="submit">Enregistrer</button>

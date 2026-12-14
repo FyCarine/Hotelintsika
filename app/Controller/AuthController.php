@@ -54,6 +54,8 @@ class AuthController
             $errors[] = 'Mot de passe requis.';
         }
 
+        
+
         if (empty($errors)) {
             $user = $this->authService->attempt($email, $password);
 
@@ -75,6 +77,12 @@ class AuthController
                 return;
             }
         
+    session_regenerate_id(true);
+    $_SESSION['user'] = $user;  // ← direct, tout est déjà dedans
+    $_SESSION['flash_success'] = 'Bienvenue ' . $user['name'] . ' !';
+    $this->app->redirect('/');
+    return;
+}
             $errors[] = 'Email ou mot de passe incorrect.';
 
             $this->auditLogService->log(
@@ -118,9 +126,13 @@ class AuthController
         $error = $this->authService->register($name, $email, $password, $confirm);
 
         if ($error === null) {
-            $_SESSION['flash_success'] = 'Compte créé. Vous pouvez vous connecter.';
-            $this->app->redirect('/login');
-            return;
+            $user = $this->userModel->findByEmail($email);
+        if ($user !== null) {
+            $this->authService->sendVerificationEmail((int) $user['id'], $email);
+        }
+        $_SESSION['flash_success'] = 'Compte créé. Vérifiez votre email (voir app/log/mail.log en dev).';
+        $this->app->redirect('/login');
+        return;
         }
 
         $this->app->render('auth/register', [
@@ -264,4 +276,93 @@ class AuthController
         $_SESSION['flash_success'] = 'Mot de passe modifié.';
         $this->app->redirect('/profile');
     }
+
+    public function showForgot(): void
+{
+    $this->app->render('auth/forgot', [
+        'title' => 'Mot de passe oublié',
+        'errors' => [],
+        'flash_success' => $_SESSION['flash_success'] ?? null,
+    ]);
+    unset($_SESSION['flash_success']);
+}
+
+public function sendResetLink(): void
+{
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $error = $this->authService->requestPasswordReset($email);
+
+    if ($error !== null) {
+        $this->app->render('auth/forgot', [
+            'title' => 'Mot de passe oublié',
+            'errors' => [$error],
+        ]);
+        return;
+    }
+
+    // Message uniforme (ne révèle pas si l'email existe)
+    $_SESSION['flash_success'] = 'Si cet email existe, un lien a été envoyé. Vérifiez vos mails (ou le fichier app/log/mail.log en dev).';
+    $this->app->redirect('/forgot-password');
+}
+
+public function showReset(): void
+{
+    $token = $_GET['token'] ?? '';
+    $this->app->render('auth/reset', [
+        'title' => 'Nouveau mot de passe',
+        'token' => $token,
+        'errors' => [],
+    ]);
+}
+
+public function resetPassword(): void
+{
+    $token = $_POST['token'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $confirm = $_POST['password_confirm'] ?? '';
+
+    $error = $this->authService->resetPassword($token, $password, $confirm);
+
+    if ($error !== null) {
+        $this->app->render('auth/reset', [
+            'title' => 'Nouveau mot de passe',
+            'token' => $token,
+            'errors' => [$error],
+        ]);
+        return;
+    }
+
+    $_SESSION['flash_success'] = 'Mot de passe modifié. Vous pouvez vous connecter.';
+    $this->app->redirect('/login');
+}
+
+public function verifyEmail(): void
+{
+    $token = $_GET['token'] ?? '';
+    $error = $this->authService->verifyEmail($token);
+
+    if ($error !== null) {
+        $_SESSION['flash_error'] = $error;
+    } else {
+        $_SESSION['flash_success'] = 'Email vérifié. Vous pouvez vous connecter.';
+    }
+    $this->app->redirect('/login');
+}
+
+public function resendVerification(): void
+{
+    if (empty($_SESSION['user'])) {
+        $this->app->redirect('/login');
+        return;
+    }
+
+    $user = $this->userModel->findById((int) $_SESSION['user']['id']);
+    if ($user !== null && $user['email_verified_at'] === null) {
+        $this->authService->sendVerificationEmail((int) $user['id'], $user['email']);
+        $_SESSION['flash_success'] = 'Lien de vérification renvoyé.';
+    } else {
+        $_SESSION['flash_error'] = 'Email déjà vérifié.';
+    }
+    $this->app->redirect('/profile');
+}
 }

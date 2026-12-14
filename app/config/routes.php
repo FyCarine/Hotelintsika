@@ -108,3 +108,12 @@ $app->route('GET /orders/@id',   [OrderController::class, 'show']);
 $app->route('POST /orders',       [OrderController::class, 'store']);
 $app->route('POST /orders/@id/status', [OrderController::class, 'updateStatus']);
 $app->route('POST /orders/@id/cancel', [OrderController::class, 'cancel']);
+$app->route('GET /orders', [OrdersController::class, 'index']);
+
+$app->route('GET /forgot-password',  [AuthController::class, 'showForgot']);
+$app->route('POST /forgot-password', [AuthController::class, 'sendResetLink']);
+$app->route('GET /reset-password',   [AuthController::class, 'showReset']);
+$app->route('POST /reset-password',  [AuthController::class, 'resetPassword']);
+
+$app->route('GET /verify-email',       [AuthController::class, 'verifyEmail']);
+$app->route('POST /resend-verification', [AuthController::class, 'resendVerification']);

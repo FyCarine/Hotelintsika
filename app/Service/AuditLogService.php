@@ -32,25 +32,17 @@ class AuditLogService
                 description,
                 ip_address,
                 user_agent
-            ) VALUES (
-                :user_id,
-                :action,
-                :entity_type,
-                :entity_id,
-                :description,
-                :ip_address,
-                :user_agent
-            )
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
         ";
 
-        $this->db->run($sql, [
-            ':user_id' => $userId,
-            ':action' => $action,
-            ':entity_type' => $entityType,
-            ':entity_id' => $entityId,
-            ':description' => $description,
-            ':ip_address' => $_SERVER['REMOTE_ADDR'] ?? null,
-            ':user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null,
+        $this->db->runQuery($sql, [
+            $userId,
+            $action,
+            $entityType,
+            $entityId,
+            $description,
+            $_SERVER['REMOTE_ADDR'] ?? null,
+            $_SERVER['HTTP_USER_AGENT'] ?? null,
         ]);
     }
 
@@ -71,23 +63,29 @@ class AuditLogService
         $params = [];
 
         if ($action !== '') {
-            $conditions[] = 'audit_logs.action = :action';
-            $params[':action'] = $action;
+            $conditions[] = 'audit_logs.action = ?';
+            $params[] = $action;
         }
 
         if ($search !== '') {
             $conditions[] = '(
-                audit_logs.description LIKE :search
-                OR users.name LIKE :search
-                OR users.email LIKE :search
+                audit_logs.description LIKE ?
+                OR users.name LIKE ?
+                OR users.email LIKE ?
             )';
-            $params[':search'] = '%' . $search . '%';
+
+            $searchValue = '%' . $search . '%';
+
+            $params[] = $searchValue;
+            $params[] = $searchValue;
+            $params[] = $searchValue;
         }
 
         $where = $conditions
             ? 'WHERE ' . implode(' AND ', $conditions)
             : '';
 
+        // Nombre total de résultats
         $countSql = "
             SELECT COUNT(*) AS total
             FROM audit_logs
@@ -95,9 +93,9 @@ class AuditLogService
             $where
         ";
 
-        $countResult = $this->db->fetchRow($countSql, $params);
-        $total = (int) ($countResult['total'] ?? 0);
+        $total = (int) $this->db->fetchField($countSql, $params);
 
+        // Récupération des événements
         $sql = "
             SELECT
                 audit_logs.*,
@@ -107,11 +105,11 @@ class AuditLogService
             LEFT JOIN users ON users.id = audit_logs.user_id
             $where
             ORDER BY audit_logs.created_at DESC, audit_logs.id DESC
-            LIMIT :limit OFFSET :offset
+            LIMIT ? OFFSET ?
         ";
 
-        $params[':limit'] = $perPage;
-        $params[':offset'] = $offset;
+        $params[] = $perPage;
+        $params[] = $offset;
 
         $logs = $this->db->fetchAll($sql, $params);
 
@@ -125,7 +123,7 @@ class AuditLogService
     }
 
     /**
-     * Retourne les actions disponibles pour le filtre.
+     * Retourne les types d'actions disponibles.
      */
     public function getAvailableActions(): array
     {

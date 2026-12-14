@@ -1,73 +1,173 @@
 <?php
 $pageTitle = 'Détail du produit';
+
 $product = $product ?? [];
+$base = rtrim($base_url ?? '/', '/') . '/';
+
+$productId = (int) ($product['id'] ?? 0);
+$productName = $product['name'] ?? 'Produit sans nom';
+$productCategory = $product['category_name'] ?? 'Sans catégorie';
+$productPrice = (int) ($product['price'] ?? 0);
+$isAvailable = (int) ($product['is_available'] ?? 0) === 1;
 ?>
-<div class="customers-page">
-    <div class="page-heading">
+
+<section class="products-page">
+
+    <div class="products-heading">
         <div>
-            <span class="eyebrow">GESTION DU CATALOGUE</span>
-            <h1>Fiche produit</h1>
-            <p>Consultez les informations détaillées de ce produit.</p>
+            <span class="products-eyebrow">GESTION DU CATALOGUE</span>
+            <h1>Fiche produit.</h1>
+            <p>Retrouvez toutes les informations de ce produit.</p>
         </div>
-        <a href="<?= $escape($base_url) ?>products" class="btn-secondary">← Retour à la liste</a>
+
+        <a href="<?= $escape($base) ?>products" class="products-secondary-button">
+            ← Retour au catalogue
+        </a>
     </div>
 
-    <section class="customer-profile">
-        <div class="product-detail-header">
-            <?php if (!empty($product['image'])): ?>
-                <img class="product-detail-image" src="<?= $escape($product['image']) ?>" alt="<?= $escape($product['name']) ?>">
-            <?php else: ?>
-                <div class="product-detail-placeholder">▣</div>
-            <?php endif; ?>
-            <div class="product-detail-title">
-                <span class="eyebrow"><?= $escape($product['category_name']) ?></span>
-                <h2><?= $escape($product['name']) ?></h2>
-                <strong class="product-price"><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</strong>
-                <span class="status-pill <?= (int) $product['is_available'] === 1 ? 'status-available' : 'status-unavailable' ?>">
-                    <?= (int) $product['is_available'] === 1 ? 'Disponible' : 'Indisponible' ?>
+    <section class="product-detail-panel">
+
+        <div class="product-detail-main">
+
+            <div class="product-detail-visual">
+
+                <?php if (!empty($product['image'])): ?>
+
+                    <img
+                        src="<?= $escape($base . ltrim($product['image'], '/')) ?>"
+                        alt="<?= $escape($productName) ?>"
+                    >
+
+                <?php else: ?>
+
+                    <div class="product-detail-placeholder">
+                        <span>♧</span>
+                        <small>Aucune image disponible</small>
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
+
+            <div class="product-detail-intro">
+
+                <span class="product-card-category">
+                    <?= $escape($productCategory) ?>
                 </span>
+
+                <h2><?= $escape($productName) ?></h2>
+
+                <strong class="product-detail-price">
+                    <?= number_format($productPrice, 0, ',', ' ') ?>
+                    <small>Ar</small>
+                </strong>
+
+                <?php if ($isAvailable): ?>
+                    <span class="product-card-status available">
+                        <span></span> Disponible
+                    </span>
+                <?php else: ?>
+                    <span class="product-card-status unavailable">
+                        <span></span> Indisponible
+                    </span>
+                <?php endif; ?>
+
             </div>
+
         </div>
 
-        <div class="profile-divider"></div>
-        <h3 class="profile-section-title">Informations du produit</h3>
-        <div class="profile-details">
-            <div class="detail-item">
-                <span>Catégorie</span>
-                <strong><?= $escape($product['category_name']) ?></strong>
+        <div class="product-detail-divider"></div>
+
+        <div class="product-detail-information">
+
+            <div class="products-detail-heading">
+                <div>
+                    <span class="products-eyebrow">FICHE TECHNIQUE</span>
+                    <h3>Informations du produit</h3>
+                </div>
             </div>
-            <div class="detail-item">
-                <span>Prix</span>
-                <strong><?= number_format((int) $product['price'], 0, ',', ' ') ?> Ar</strong>
+
+            <div class="product-detail-grid">
+
+                <div class="product-detail-item">
+                    <span>Nom du produit</span>
+                    <strong><?= $escape($productName) ?></strong>
+                </div>
+
+                <div class="product-detail-item">
+                    <span>Catégorie</span>
+                    <strong><?= $escape($productCategory) ?></strong>
+                </div>
+
+                <div class="product-detail-item">
+                    <span>Prix</span>
+                    <strong><?= number_format($productPrice, 0, ',', ' ') ?> Ar</strong>
+                </div>
+
+                <div class="product-detail-item">
+                    <span>Disponibilité</span>
+                    <strong><?= $isAvailable ? 'Disponible' : 'Indisponible' ?></strong>
+                </div>
+
+                <div class="product-detail-item product-detail-item-wide">
+                    <span>Description</span>
+                    <p><?= nl2br($escape($product['description'] ?: 'Aucune description renseignée.')) ?></p>
+                </div>
+
+                <div class="product-detail-item">
+                    <span>Date de création</span>
+                    <strong><?= $escape($product['created_at'] ?? 'Non renseignée') ?></strong>
+                </div>
+
+                <div class="product-detail-item">
+                    <span>Dernière modification</span>
+                    <strong><?= $escape($product['updated_at'] ?? 'Non renseignée') ?></strong>
+                </div>
+
             </div>
-            <div class="detail-item detail-wide">
-                <span>Description</span>
-                <strong><?= nl2br($escape($product['description'] ?: 'Aucune description renseignée.')) ?></strong>
-            </div>
-            <div class="detail-item">
-                <span>Date de création</span>
-                <strong><?= $escape($product['created_at'] ?? 'Non renseignée') ?></strong>
-            </div>
-            <div class="detail-item">
-                <span>Dernière modification</span>
-                <strong><?= $escape($product['updated_at'] ?? 'Non renseignée') ?></strong>
-            </div>
+
         </div>
 
-        <div class="profile-actions">
-            <a href="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>/edit" class="btn-primary">Modifier le produit</a>
-            <a href="<?= $escape($base_url) ?>products" class="btn-cancel">Retour au catalogue</a>
+        <div class="product-detail-actions">
+
+            <a
+                href="<?= $escape($base) ?>products/<?= $productId ?>/edit"
+                class="products-primary-button"
+            >
+                Modifier le produit <span>→</span>
+            </a>
+
+            <a href="<?= $escape($base) ?>products" class="products-reset-button">
+                Retour au catalogue
+            </a>
+
         </div>
+
     </section>
 
-    <section class="delete-card product-delete-panel">
-        <h2>Suppression du produit</h2>
-        <p class="delete-description">Le produit sera retiré du catalogue, mais ses références historiques seront conservées.</p>
-        <form method="POST"
-              action="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>/delete"
-              class="delete-actions"
-              onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');">
-            <button type="submit" class="btn-danger">Supprimer ce produit</button>
+    <section class="product-delete-panel">
+
+        <div>
+            <span class="products-delete-icon">!</span>
+            <div>
+                <h2>Suppression du produit</h2>
+                <p>
+                    Le produit sera retiré du catalogue, mais ses références
+                    historiques seront conservées.
+                </p>
+            </div>
+        </div>
+
+        <form
+            method="POST"
+            action="<?= $escape($base) ?>products/<?= $productId ?>/delete"
+            onsubmit="return confirm('Voulez-vous vraiment supprimer ce produit ?');"
+        >
+            <button type="submit" class="products-danger-button">
+                Supprimer ce produit
+            </button>
         </form>
+
     </section>
-</div>
+
+</section>

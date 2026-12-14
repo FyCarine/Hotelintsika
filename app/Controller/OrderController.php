@@ -10,6 +10,7 @@ use App\Model\OrderLine;
 use App\Service\OrderService;
 use flight\database\SimplePdo;      // ← ajouter
 use flight\Engine;
+use App\Model\OrderStatusHistory;  // ← ajouter
 
 class OrderController
 {
@@ -18,6 +19,7 @@ class OrderController
     private Order $orderModel;
     private OrderLine $lineModel;
     private OrderService $orderService;
+    private OrderStatusHistory $historyModel;  // ← ajouter
     private SimplePdo $db;          // ← ajouter
 
     public function __construct(
@@ -25,12 +27,14 @@ class OrderController
         Order $orderModel,
         OrderLine $lineModel,
         OrderService $orderService,
+        OrderStatusHistory $historyModel,  // ← ajouter
         SimplePdo $db               // ← ajouter
     ) {
         $this->app = $app;
         $this->orderModel = $orderModel;
         $this->lineModel = $lineModel;
         $this->orderService = $orderService;
+        $this->historyModel = $historyModel;  // ← ajouter
         $this->db = $db;            // ← ajouter
     }
 
@@ -63,6 +67,8 @@ public function index(): void
         AuthMiddleware::requireRole($this->app, ['utilisateur', 'gestionnaire', 'administrateur']);
 
         $order = $this->orderModel->findById((int) $id);
+        $history = $this->historyModel->findByOrder((int) $id);
+// ... render avec 'history' => $history
         if ($order === null) {
             $this->app->halt(404, 'Commande introuvable');
             return;
@@ -81,6 +87,7 @@ public function index(): void
             'title' => 'Commande #' . $id,
             'order' => $order,
             'lines' => $lines,
+            'history' => $history,
         ]);
     }
 
@@ -173,7 +180,7 @@ public function updateStatus($id): void
     }
 
     $newStatus = $_POST['status'] ?? '';
-    $error = $this->orderService->changeStatus((int) $id, $newStatus);
+     $error = $this->orderService->changeStatus((int) $id, $newStatus, (int) $_SESSION['user']['id']);
 
     if ($error !== null) {
         $_SESSION['flash_error'] = $error;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\ProductService;
+use App\Service\AuditLogService;
 use flight\Engine;
 use App\Middleware\AuthMiddleware;
 
@@ -13,13 +14,18 @@ class ProductController
     private Engine $app;
     private ProductService $productService;
 
-    public function __construct(
+    private AuditLogService $auditLogService;
+   public function __construct(
         Engine $app,
-        ProductService $productService
+        ProductService $productService,
+        AuditLogService $auditLogService
     ) {
         $this->app = $app;
         $this->productService = $productService;
+        $this->auditLogService = $auditLogService;
     }
+
+    
 
     /**
      * Affiche la liste des produits.
@@ -188,6 +194,7 @@ class ProductController
         $this->app->redirect('/products/' . $productId);
     }
 
+    
     /**
      * Supprime logiquement un produit.
      */
@@ -198,7 +205,18 @@ class ProductController
             'administrateur'
         ]);
 
-        $result = $this->productService->deleteProduct((int) $id);
+        $productId = (int) $id;
+
+        // Récupérer le produit avant sa suppression
+        $product = $this->productService->getProductDetails($productId);
+
+        if ($product === null) {
+            $this->app->halt(404, 'Produit introuvable');
+            return;
+        }
+
+        // Effectuer la suppression logique
+        $result = $this->productService->deleteProduct($productId);
 
         if (!$result['success']) {
             if (!empty($result['notFound'])) {
@@ -210,6 +228,18 @@ class ProductController
             return;
         }
 
+        // Enregistrer la suppression dans le journal
+        $this->auditLogService->log(
+            (int) $_SESSION['user']['id'],
+            'delete',
+            'product',
+            $productId,
+            'Suppression logique du produit : '
+                . ($product['name'] ?? 'Produit')
+                . ' (ID : ' . $productId . ')'
+        );
+
         $this->app->redirect('/products');
     }
+
 }

@@ -61,8 +61,9 @@ if (DatabaseFactory::isEnabled($config)) {
 }
 
 
+
 // ---------------------------------------------------------------------------
-// PHP Views
+// PHP Views — Layout commun Hotelintsika
 // ---------------------------------------------------------------------------
 $viewsPath = $projectRoot . $ds . 'app' . $ds . 'views';
 
@@ -72,7 +73,7 @@ $app->map('render', function (string $template, array $data = []) use (
     $config,
     $nonce
 ) {
-    // Normalise le nom du fichier
+    // Normalisation du nom de la vue
     $template = preg_replace('/\.php$/', '', $template);
 
     $viewFile = $viewsPath . DIRECTORY_SEPARATOR
@@ -83,11 +84,17 @@ $app->map('render', function (string $template, array $data = []) use (
         throw new RuntimeException('Vue introuvable : ' . $template);
     }
 
-    // Variables disponibles dans les vues
+    // Variables communes disponibles dans les vues
     $data['base_url'] = $config->baseUrl();
     $data['csp_nonce'] = $nonce;
     $data['app_env'] = $config->env();
-    $data['pageTitle'] = $data['pageTitle'] ?? 'Hotelintsika';
+
+    $data['pageTitle'] = $data['pageTitle']
+        ?? $data['title']
+        ?? 'Hotelintsika';
+
+    $data['title'] = $data['title']
+        ?? $data['pageTitle'];
 
     // Fonction d'échappement HTML
     $escape = static function ($value): string {
@@ -98,26 +105,52 @@ $app->map('render', function (string $template, array $data = []) use (
         );
     };
 
+    // Extraction des données
     extract($data, EXTR_SKIP);
 
-    // Génère le contenu de la vue
+    // Génération du contenu de la vue
     ob_start();
+
     require $viewFile;
+
     $content = ob_get_clean();
 
-    // Génère le layout commun
-    $layoutFile = $viewsPath . DIRECTORY_SEPARATOR . 'layout.php';
+    // Si la vue possède déjà son propre document HTML,
+    // on ne lui ajoute pas un deuxième layout.
+    $hasOwnLayout = stripos($content, '<!DOCTYPE html') !== false;
 
-    if (is_file($layoutFile)) {
-        ob_start();
-        require $layoutFile;
-        $html = ob_get_clean();
-    } else {
+    if ($hasOwnLayout) {
         $html = $content;
+    } else {
+        // Nouveau header commun
+        ob_start();
+
+        require $viewsPath
+            . DIRECTORY_SEPARATOR
+            . 'layout'
+            . DIRECTORY_SEPARATOR
+            . 'header.php';
+
+        $html = ob_get_clean();
+
+        // Contenu de la page
+        $html .= $content;
+
+        // Nouveau footer commun
+        ob_start();
+
+        require $viewsPath
+            . DIRECTORY_SEPARATOR
+            . 'layout'
+            . DIRECTORY_SEPARATOR
+            . 'footer.php';
+
+        $html .= ob_get_clean();
     }
 
     $app->response()->write($html);
 });
+
 
 
 // ---------------------------------------------------------------------------

@@ -32,4 +32,14 @@ class AuthMiddleware
             $app->halt(403, 'Accès refusé — rôle insuffisant.');
         }
     }
+
+    public static function requireVerifiedEmail(Engine $app): void
+{
+    self::requireLogin($app);
+
+    if (empty($_SESSION['user']['email_verified_at'])) {
+        $_SESSION['flash_error'] = 'Veuillez vérifier votre adresse email avant de continuer.';
+        $app->redirect('/profile');
+    }
+}
 }

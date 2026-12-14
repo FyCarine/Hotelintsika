@@ -51,4 +51,14 @@ $title = $title ?? 'Hotelintsika';
     <?php endif; ?>
 </nav>
     </header>
+
+    
+<?php if (!empty($_SESSION['user']) && empty($_SESSION['user']['email_verified_at'])): ?>
+    <div style="background: #d29922; color: #0b0f14; padding: 10px 1.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+        <span>⚠️ Votre adresse email n'est pas vérifiée.</span>
+        <form method="post" action="<?= htmlspecialchars($base_url ?? '/') ?>resend-verification" style="margin: 0;">
+            <button type="submit" style="margin: 0; padding: 6px 12px; background: #0b0f14; color: #fff; font-size: 0.85rem;">Renvoyer le lien</button>
+        </form>
+    </div>
+<?php endif; ?>
     <main>

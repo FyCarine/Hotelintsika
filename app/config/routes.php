@@ -35,3 +35,11 @@ $app->route('GET /dashboard', [DashboardController::class, 'index']);
 $app->route('GET /admin', [AdminController::class, 'index']);
 
 $app->route('GET /orders', [OrdersController::class, 'index']);
+
+$app->route('GET /forgot-password',  [AuthController::class, 'showForgot']);
+$app->route('POST /forgot-password', [AuthController::class, 'sendResetLink']);
+$app->route('GET /reset-password',   [AuthController::class, 'showReset']);
+$app->route('POST /reset-password',  [AuthController::class, 'resetPassword']);
+
+$app->route('GET /verify-email',       [AuthController::class, 'verifyEmail']);
+$app->route('POST /resend-verification', [AuthController::class, 'resendVerification']);

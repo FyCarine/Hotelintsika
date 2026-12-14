@@ -6,18 +6,29 @@ namespace App\Service;
 
 use App\Model\Order;
 use App\Model\OrderLine;
+use App\Model\OrderStatusHistory;
 
 class OrderService
 {
     private Order $orderModel;
     private OrderLine $lineModel;
 
-    public function __construct(Order $orderModel, OrderLine $lineModel)
+    private OrderStatusHistory $historyModel;
+
+    public function __construct(Order $orderModel, OrderLine $lineModel, OrderStatusHistory $historyModel)
     {
         $this->orderModel = $orderModel;
         $this->lineModel = $lineModel;
+        $this->historyModel = $historyModel;
     }
 
+    private const TRANSITIONS = [
+    'pending'   => ['preparing', 'cancelled'],
+    'preparing' => ['ready', 'cancelled'],
+    'ready'     => ['served', 'cancelled'],
+    'served'    => [],  // terminal
+    'cancelled' => [],  // terminal
+];
     /**
      * Crée une commande complète avec ses lignes et calcule le total.
      *
@@ -131,27 +142,31 @@ class OrderService
     /**
      * Change le statut d'une commande en respectant les règles.
      */
-    public function changeStatus(int $orderId, string $newStatus): ?string
-    {
-        $allowed = ['pending', 'preparing', 'ready', 'served', 'cancelled'];
-        if (!in_array($newStatus, $allowed, true)) {
-            return 'Statut invalide.';
-        }
-
-        $order = $this->orderModel->findById($orderId);
-        if ($order === null) {
-            return 'Commande introuvable.';
-        }
-
-        // On ne peut pas « revenir » depuis served ou cancelled
-        if (in_array($order['status'], ['served', 'cancelled'], true)) {
-            return 'Cette commande ne peut plus changer de statut.';
-        }
-
-        $this->orderModel->updateStatus($orderId, $newStatus);
-        return null;
+    public function changeStatus(int $orderId, string $newStatus, int $changedBy): ?string
+{
+    $allowed = ['pending', 'preparing', 'ready', 'served', 'cancelled'];
+    if (!in_array($newStatus, $allowed, true)) {
+        return 'Statut invalide.';
     }
 
+    $order = $this->orderModel->findById($orderId);
+    if ($order === null) {
+        return 'Commande introuvable.';
+    }
+
+    $current = $order['status'];
+
+    // Vérifier la transition autorisée
+    if (!in_array($newStatus, self::TRANSITIONS[$current] ?? [], true)) {
+        return "Transition non autorisée : {$current} → {$newStatus}.";
+    }
+
+    // Mettre à jour + enregistrer l'historique
+    $this->orderModel->updateStatus($orderId, $newStatus);
+    $this->historyModel->add($orderId, $current, $newStatus, $changedBy);
+
+    return null;
+}
     /**
      * Annule une commande (statut cancelled, historique conservé).
      */

@@ -121,6 +121,17 @@ CREATE TABLE order_lines (
         ON DELETE RESTRICT
 );
 
+CREATE TABLE order_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    old_status TEXT,
+    new_status TEXT NOT NULL,
+    changed_by INTEGER NOT NULL,
+    changed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE RESTRICT
+);
+
 -- =========================================
 -- INDEXES
 -- =========================================
@@ -130,3 +141,5 @@ CREATE INDEX idx_orders_customer_id ON orders(customer_id);
 CREATE INDEX idx_orders_user_id ON orders(user_id);
 CREATE INDEX idx_order_lines_order_id ON order_lines(order_id);
 CREATE INDEX idx_order_lines_product_id ON order_lines(product_id);
+CREATE INDEX idx_order_history_order ON order_status_history(order_id);
+

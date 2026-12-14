@@ -79,6 +79,25 @@ require __DIR__ . '/../layout/header.php';
     <?php else: ?>
         <p class="muted">Cette commande ne peut plus être modifiée.</p>
     <?php endif; ?>
+
+    <h2>Historique</h2>
+<?php if (empty($history)): ?>
+    <p class="muted">Aucun changement de statut.</p>
+<?php else: ?>
+    <table>
+        <thead><tr><th>Date</th><th>De</th><th>Vers</th><th>Par</th></tr></thead>
+        <tbody>
+            <?php foreach ($history as $h): ?>
+                <tr>
+                    <td class="muted"><?= htmlspecialchars($h['changed_at']) ?></td>
+                    <td><?= htmlspecialchars($h['old_status'] ?? '—') ?></td>
+                    <td><?= htmlspecialchars($h['new_status']) ?></td>
+                    <td><?= htmlspecialchars($h['user_name']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
 </div>
 
 <?php require __DIR__ . '/../layout/footer.php'; ?>

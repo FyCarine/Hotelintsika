@@ -188,3 +188,39 @@ CREATE TABLE order_status_history (
 CREATE INDEX idx_order_history_order ON order_status_history(order_id);
 
 ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+
+-- =========================================
+-- TABLE : audit_logs (journal d'activité)
+-- =========================================
+
+CREATE TABLE audit_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    user_id INTEGER,
+
+    action TEXT NOT NULL,
+
+    entity_type TEXT,
+
+    entity_id INTEGER,
+
+    description TEXT NOT NULL,
+
+    ip_address TEXT,
+
+    user_agent TEXT,
+
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id)
+        ON DELETE SET NULL
+);
+
+CREATE INDEX idx_audit_logs_user_id
+ON audit_logs(user_id);
+
+CREATE INDEX idx_audit_logs_action
+ON audit_logs(action);
+
+CREATE INDEX idx_audit_logs_created_at
+ON audit_logs(created_at);

@@ -151,7 +151,7 @@ class Category extends ActiveRecord
     }
 
     /**
-     * Vérifie si une catégorie contient des produits.
+     * Vérifie si une catégorie contient des produits actifs.
      */
     public function hasProducts(int $id): bool
     {
@@ -159,6 +159,7 @@ class Category extends ActiveRecord
             SELECT COUNT(*) AS total
             FROM products
             WHERE category_id = :id
+            AND deleted_at IS NULL
         ";
 
         $query = $this->db->prepare($sql);

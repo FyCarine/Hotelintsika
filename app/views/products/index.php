@@ -1,4 +1,3 @@
-
 <?php
 $pageTitle = 'Produits';
 
@@ -6,67 +5,82 @@ $errors = $errors ?? [];
 $filters = $filters ?? [];
 $products = $products ?? [];
 $categories = $categories ?? [];
-$currentPage = $currentPage ?? 1;
-$totalPages = $totalPages ?? 1;
-$total = $total ?? 0;
+$currentPage = (int) ($currentPage ?? 1);
+$totalPages = (int) ($totalPages ?? 1);
+$total = (int) ($total ?? 0);
+
+$base = rtrim($base_url ?? '/', '/') . '/';
 ?>
 
-<div class="customers-page">
+<section class="products-page">
 
-    <div class="page-heading">
+    <div class="products-heading">
         <div>
-            <span class="eyebrow">GESTION DU MENU</span>
-            <h1>Produits</h1>
+            <span class="products-eyebrow">GESTION DU CATALOGUE</span>
+            <h1>Nos produits.</h1>
             <p>Gérez les plats, boissons et autres produits de votre établissement.</p>
         </div>
 
-        <a href="<?= $escape($base_url) ?>products/create"
-           class="btn-primary">
-            <span>+</span>
-            Ajouter un produit
+        <a href="<?= $escape($base) ?>products/create" class="products-primary-button">
+            <span>+</span> Ajouter un produit
         </a>
     </div>
 
-    <div class="customers-summary">
-        <div class="summary-icon">♧</div>
-        <div>
-            <span>Total des produits</span>
-            <strong><?= (int) $total ?></strong>
-        </div>
-    </div>
-
     <?php if (!empty($errors)): ?>
-        <div class="error">
+        <div class="products-alert">
             <?php foreach ($errors as $error): ?>
                 <p><?= $escape($error) ?></p>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
 
-    <!-- FILTRES -->
-    <section class="customers-section product-filters-section">
+    <div class="products-summary-grid">
 
-        <div class="section-heading">
-            <h2>Rechercher un produit</h2>
-            <p>Filtrez les produits selon vos besoins.</p>
+        <article class="products-summary-card">
+            <span class="products-summary-icon">▦</span>
+            <div>
+                <span class="products-summary-label">Produits trouvés</span>
+                <strong><?= $total ?></strong>
+            </div>
+        </article>
+
+        <article class="products-summary-card">
+            <span class="products-summary-icon">◉</span>
+            <div>
+                <span class="products-summary-label">Catégories disponibles</span>
+                <strong><?= count($categories) ?></strong>
+            </div>
+        </article>
+
+    </div>
+
+    <section class="products-panel">
+
+        <div class="products-panel-heading">
+            <div>
+                <h2>Rechercher un produit</h2>
+                <p>Affinez le catalogue selon vos critères.</p>
+            </div>
         </div>
 
-        <form method="GET"
-              action="<?= $escape($base_url) ?>products"
-              class="product-filters">
+        <form
+            method="GET"
+            action="<?= $escape($base) ?>products"
+            class="products-filter-form"
+        >
 
-            <div class="form-group">
+            <div class="products-field">
                 <label for="search">Nom du produit</label>
                 <input
                     type="text"
                     id="search"
                     name="search"
                     value="<?= $escape($filters['search'] ?? '') ?>"
-                    placeholder="Ex : Riz au poulet..."
+                    placeholder="Ex. : Riz au poulet..."
                 >
             </div>
 
-            <div class="form-group">
+            <div class="products-field">
                 <label for="category_id">Catégorie</label>
                 <select id="category_id" name="category_id">
                     <option value="">Toutes les catégories</option>
@@ -82,28 +96,25 @@ $total = $total ?? 0;
                 </select>
             </div>
 
-            <div class="form-group">
+            <div class="products-field">
                 <label for="availability">Disponibilité</label>
                 <select id="availability" name="availability">
                     <option value="">Toutes</option>
-                    <option value="1"
-                        <?= ($filters['availability'] ?? '') === '1' ? 'selected' : '' ?>>
+                    <option value="1" <?= ($filters['availability'] ?? '') === '1' ? 'selected' : '' ?>>
                         Disponible
                     </option>
-                    <option value="0"
-                        <?= ($filters['availability'] ?? '') === '0' ? 'selected' : '' ?>>
+                    <option value="0" <?= ($filters['availability'] ?? '') === '0' ? 'selected' : '' ?>>
                         Indisponible
                     </option>
                 </select>
             </div>
 
-            <div class="product-filter-actions">
-                <button type="submit" class="btn-primary">
-                    Filtrer
+            <div class="products-filter-actions">
+                <button type="submit" class="products-primary-button">
+                    Filtrer <span>→</span>
                 </button>
 
-                <a href="<?= $escape($base_url) ?>products"
-                   class="filter-reset">
+                <a href="<?= $escape($base) ?>products" class="products-reset-button">
                     Réinitialiser
                 </a>
             </div>
@@ -112,77 +123,93 @@ $total = $total ?? 0;
 
     </section>
 
-    <!-- PRODUITS -->
-    <section class="customers-section products-section">
+    <section class="products-catalogue">
 
-        <div class="section-heading">
-            <h2>Catalogue des produits</h2>
-            <p><?= (int) $total ?> produit(s) trouvé(s).</p>
+        <div class="products-catalogue-heading">
+            <div>
+                <span class="products-eyebrow">VOTRE MENU</span>
+                <h2>Catalogue des produits</h2>
+                <p><?= $total ?> produit(s) trouvé(s).</p>
+            </div>
         </div>
 
         <?php if (empty($products)): ?>
 
-            <div class="empty-state">
+            <div class="products-empty">
+                <span class="products-empty-icon">▧</span>
                 <h3>Aucun produit trouvé</h3>
-                <p>Essayez de modifier vos filtres ou ajoutez un produit.</p>
+                <p>Essayez de modifier vos filtres ou ajoutez un nouveau produit.</p>
+
+                <a href="<?= $escape($base) ?>products/create" class="products-primary-button">
+                    Ajouter un produit <span>→</span>
+                </a>
             </div>
 
         <?php else: ?>
 
-            <div class="management-grid products-grid">
+            <div class="products-grid">
 
                 <?php foreach ($products as $product): ?>
 
-                    <article class="management-card product-card">
+                    <article class="product-card">
 
-                        <div class="product-image">
+                        <a
+                            href="<?= $escape($base) ?>products/<?= (int) $product['id'] ?>"
+                            class="product-card-image-link"
+                            aria-label="Voir <?= $escape($product['name']) ?>"
+                        >
+                            <div class="product-card-image">
 
-                            <?php if (!empty($product['image'])): ?>
+                                <?php if (!empty($product['image'])): ?>
 
-                                <img
-                                    src="<?= $escape($base_url . ltrim($product['image'], '/')) ?>"
-                                    alt="<?= $escape($product['name']) ?>"
-                                >
+                                    <img
+                                        src="<?= $escape($base . ltrim($product['image'], '/')) ?>"
+                                        alt="<?= $escape($product['name']) ?>"
+                                        loading="lazy"
+                                    >
 
-                            <?php else: ?>
+                                <?php else: ?>
 
-                                <div class="product-image-placeholder">
-                                    <span>♧</span>
-                                    <small>Aucune image</small>
-                                </div>
+                                    <div class="product-card-placeholder">
+                                        <span>♧</span>
+                                        <small>Aucune image</small>
+                                    </div>
 
-                            <?php endif; ?>
+                                <?php endif; ?>
 
-                            <?php if ((int) $product['is_available'] === 1): ?>
-                                <span class="product-status available">
-                                    Disponible
-                                </span>
-                            <?php else: ?>
-                                <span class="product-status unavailable">
-                                    Indisponible
-                                </span>
-                            <?php endif; ?>
+                                <?php if ((int) $product['is_available'] === 1): ?>
+                                    <span class="product-card-status available">
+                                        <span></span> Disponible
+                                    </span>
+                                <?php else: ?>
+                                    <span class="product-card-status unavailable">
+                                        <span></span> Indisponible
+                                    </span>
+                                <?php endif; ?>
 
-                        </div>
+                            </div>
+                        </a>
 
                         <div class="product-card-content">
 
-                            <span class="product-category">
+                            <span class="product-card-category">
                                 <?= $escape($product['category_name'] ?? 'Sans catégorie') ?>
                             </span>
 
                             <h3><?= $escape($product['name']) ?></h3>
 
-                            <div class="product-card-bottom">
+                            <div class="product-card-footer">
 
-                                <strong class="product-price">
+                                <strong class="product-card-price">
                                     <?= number_format((int) $product['price'], 0, ',', ' ') ?>
                                     <small>Ar</small>
                                 </strong>
 
-                                <a href="<?= $escape($base_url) ?>products/<?= (int) $product['id'] ?>"
-                                   class="product-details-link">
-                                    Détails →
+                                <a
+                                    href="<?= $escape($base) ?>products/<?= (int) $product['id'] ?>"
+                                    class="product-card-link"
+                                >
+                                    Détails <span>↗</span>
                                 </a>
 
                             </div>
@@ -195,10 +222,9 @@ $total = $total ?? 0;
 
             </div>
 
-            <!-- PAGINATION -->
             <?php if ($totalPages > 1): ?>
 
-                <div class="pagination">
+                <nav class="products-pagination" aria-label="Pagination">
 
                     <?php if ($currentPage > 1): ?>
                         <?php
@@ -206,15 +232,15 @@ $total = $total ?? 0;
                             'page' => $currentPage - 1
                         ]);
                         ?>
-                        <a href="<?= $escape($base_url . 'products?' . http_build_query($previousParams)) ?>"
-                           class="btn-page">
+
+                        <a href="<?= $escape($base . 'products?' . http_build_query($previousParams)) ?>">
                             ← Précédent
                         </a>
                     <?php endif; ?>
 
                     <span>
-                        Page <?= (int) $currentPage ?>
-                        / <?= (int) $totalPages ?>
+                        Page <strong><?= $currentPage ?></strong>
+                        sur <?= $totalPages ?>
                     </span>
 
                     <?php if ($currentPage < $totalPages): ?>
@@ -223,13 +249,13 @@ $total = $total ?? 0;
                             'page' => $currentPage + 1
                         ]);
                         ?>
-                        <a href="<?= $escape($base_url . 'products?' . http_build_query($nextParams)) ?>"
-                           class="btn-page">
+
+                        <a href="<?= $escape($base . 'products?' . http_build_query($nextParams)) ?>">
                             Suivant →
                         </a>
                     <?php endif; ?>
 
-                </div>
+                </nav>
 
             <?php endif; ?>
 
@@ -237,4 +263,4 @@ $total = $total ?? 0;
 
     </section>
 
-</div>
+</section>

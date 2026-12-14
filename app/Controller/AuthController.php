@@ -8,6 +8,7 @@ use App\Middleware\AuthMiddleware;
 use App\Model\Auth\User;
 use App\Service\AuthService;
 use flight\Engine;
+use App\Service\AuditLogService;
 
 class AuthController
 {
@@ -16,11 +17,14 @@ class AuthController
     private AuthService $authService;
     private User $userModel;
 
-    public function __construct(Engine $app, AuthService $authService, User $userModel)
+    private AuditLogService $auditLogService;
+
+    public function __construct(Engine $app, AuthService $authService, User $userModel,  AuditLogService $auditLogService)
     {
         $this->app = $app;
         $this->authService = $authService;
         $this->userModel = $userModel;
+        $this->auditLogService = $auditLogService;
     }
 
     public function showLogin(): void
@@ -35,31 +39,52 @@ class AuthController
         unset($_SESSION['flash_error'], $_SESSION['flash_success']);
     }
 
+    
     public function login(): void
     {
-        $email    = trim((string) ($_POST['email'] ?? ''));
+        $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
-        $errors   = [];
+        $errors = [];
 
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Email invalide.';
         }
+
         if ($password === '') {
             $errors[] = 'Mot de passe requis.';
         }
 
         if (empty($errors)) {
             $user = $this->authService->attempt($email, $password);
+
             if ($user !== null) {
                 session_regenerate_id(true);
+
                 $_SESSION['user'] = $user;
                 $_SESSION['flash_success'] = 'Bienvenue ' . $user['name'] . ' !';
+
+                $this->auditLogService->log(
+                    (int) $user['id'],
+                    'login_success',
+                    'auth',
+                    (int) $user['id'],
+                    'Connexion réussie.'
+                );
+
                 $this->app->redirect('/');
                 return;
             }
+        
             $errors[] = 'Email ou mot de passe incorrect.';
-        }
 
+            $this->auditLogService->log(
+                null,
+                'login_failed',
+                'auth',
+                null,
+                'Échec de connexion pour l’adresse : ' . $email
+            );
+        }
         $this->app->render('auth/login', [
             'title'         => 'Connexion',
             'errors'        => $errors,
@@ -68,6 +93,7 @@ class AuthController
             'flash_success' => null,
         ]);
     }
+
 
     public function showRegister(): void
     {
@@ -107,16 +133,48 @@ class AuthController
         ]);
     }
 
+    
     public function logout(): void
     {
-        $_SESSION = [];
-        if (ini_get('session.use_cookies')) {
-            $p = session_get_cookie_params();
-            setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
+        // 1. Récupérer l'identifiant avant de vider la session
+        $userId = $_SESSION['user']['id'] ?? null;
+
+        // 2. Enregistrer la déconnexion dans le journal
+        if ($userId !== null) {
+            $this->auditLogService->log(
+                (int) $userId,
+                'logout',
+                'auth',
+                (int) $userId,
+                'Déconnexion.'
+            );
         }
+
+        // 3. Vider les données de session
+        $_SESSION = [];
+
+        // 4. Supprimer le cookie de session
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params['path'],
+                $params['domain'],
+                $params['secure'],
+                $params['httponly']
+            );
+        }
+
+        // 5. Détruire la session
         session_destroy();
+
+        // 6. Rediriger vers la page de connexion
         $this->app->redirect('/login');
     }
+
 
     public function showProfile(): void
     {

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Service\CategoryService;
+use App\Service\AuditLogService;
+
 use flight\Engine;
 use App\Middleware\AuthMiddleware;
 
@@ -12,13 +14,16 @@ class CategoryController
 {
     private Engine $app;
     private CategoryService $categoryService;
+    private AuditLogService $auditLogService;
 
     public function __construct(
         Engine $app,
-        CategoryService $categoryService
+        CategoryService $categoryService,
+        AuditLogService $auditLogService
     ) {
         $this->app = $app;
         $this->categoryService = $categoryService;
+        $this->auditLogService = $auditLogService;
     }
 
     /**
@@ -131,29 +136,52 @@ class CategoryController
         $this->app->redirect('/categories');
     }
 
+    
     /**
-     * Suppression d'une catégorie
+     * Suppression d'une catégorie.
      */
     public function destroy(string $id): void
     {
-        $id = (int) $id;
-       AuthMiddleware::requireRole($this->app, [
-        'gestionnaire',
-        'administrateur'
-    ]);
+        AuthMiddleware::requireRole($this->app, [
+            'gestionnaire',
+            'administrateur'
+        ]);
 
-        $result = $this->categoryService->deleteCategory($id);
+        $categoryId = (int) $id;
 
-        if (!$result['success']) {
-            $category = $this->categoryService->getCategoryDetails($id);
+        // Récupérer la catégorie avant sa suppression
+        $category = $this->categoryService->getCategoryDetails($categoryId);
 
-            $this->app->render('categories/index', [
-                'categories' => $this->categoryService->getCategories()['categories'],
-                'errors' => $result['errors']
-            ]);
+        if ($category === null) {
+            $this->app->halt(404, 'Catégorie introuvable');
             return;
         }
 
+        // Effectuer la suppression
+        $result = $this->categoryService->deleteCategory($categoryId);
+
+        if (!$result['success']) {
+            $this->app->render('categories/index', [
+                'categories' => $this->categoryService
+                    ->getCategories()['categories'],
+                'errors' => $result['errors']
+            ]);
+
+            return;
+        }
+
+        // Enregistrer la suppression dans le journal
+        $this->auditLogService->log(
+            (int) $_SESSION['user']['id'],
+            'delete',
+            'category',
+            $categoryId,
+            'Suppression de la catégorie : '
+                . ($category['name'] ?? 'Catégorie')
+                . ' (ID : ' . $categoryId . ')'
+        );
+
         $this->app->redirect('/categories');
     }
+
 }

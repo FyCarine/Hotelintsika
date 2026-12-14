@@ -95,6 +95,9 @@ if ($isLoggedIn) {
 
     if ($isManager) {
 
+        
+    if ($isManager) {
+
         $navigation[] = [
             'label' => 'Clients',
             'url' => $base_url . 'customers',
@@ -114,11 +117,19 @@ if ($isLoggedIn) {
         ];
 
         $navigation[] = [
+            'label' => 'Commandes',
+            'url' => $base_url . 'orders',
+            'icon' => '▤',
+        ];
+
+        $navigation[] = [
             'label' => 'Journal d’activité',
             'url' => $base_url . 'admin/journal',
             'icon' => '◷',
             'exact' => true,
         ];
+    }
+
     }
 
     if ($isAdmin) {

@@ -1,11 +1,21 @@
-</main>
+<?php
+/**
+ * Footer commun Hotelintsika.
+ */
+?>
 
-<footer>
-    <p>
-        &copy; <?= date('Y') ?> Hotelintsika.
-        Tous droits réservés.
-    </p>
-</footer>
+        </main><!-- /.page-content -->
+
+        <footer class="app-footer">
+            <p>
+                &copy; <?= date('Y') ?> Hotelintsika.
+                Tous droits réservés.
+            </p>
+        </footer>
+
+    </div><!-- /.main-area -->
+
+</div><!-- /.app-shell -->
 
 </body>
 </html>

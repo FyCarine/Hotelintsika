@@ -10,6 +10,7 @@ use App\Controller\OrderController;
 use flight\Engine;
 use App\Controller\CategoryController;
 use App\Controller\ProductController;
+use App\Controller\AuditLogController;
 
 /**
  * @var Engine<object> $app
@@ -96,6 +97,10 @@ $app->route('GET /dashboard', [DashboardController::class, 'index']);
 
 // ============ ADMIN ============
 $app->route('GET /admin', [AdminController::class, 'index']);
+$app->route(
+    'GET /admin/journal',
+    [AuditLogController::class, 'index']
+);
 
 $app->route('GET /orders',       [OrderController::class, 'index']);
 $app->route('GET /orders/create', [OrderController::class, 'create']);

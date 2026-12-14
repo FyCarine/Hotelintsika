@@ -40,31 +40,35 @@ class AuthController
     }
 
     
+    
     public function login(): void
     {
         $email = trim((string) ($_POST['email'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
         $errors = [];
 
+        // Validation de l'email
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Email invalide.';
         }
 
+        // Validation du mot de passe
         if ($password === '') {
             $errors[] = 'Mot de passe requis.';
         }
-
-        
 
         if (empty($errors)) {
             $user = $this->authService->attempt($email, $password);
 
             if ($user !== null) {
+                // Régénération de l'identifiant de session
                 session_regenerate_id(true);
 
+                // Enregistrement de l'utilisateur en session
                 $_SESSION['user'] = $user;
                 $_SESSION['flash_success'] = 'Bienvenue ' . $user['name'] . ' !';
 
+                // Journalisation de la connexion réussie
                 $this->auditLogService->log(
                     (int) $user['id'],
                     'login_success',
@@ -76,15 +80,11 @@ class AuthController
                 $this->app->redirect('/');
                 return;
             }
-        
-    session_regenerate_id(true);
-    $_SESSION['user'] = $user;  // ← direct, tout est déjà dedans
-    $_SESSION['flash_success'] = 'Bienvenue ' . $user['name'] . ' !';
-    $this->app->redirect('/');
-    return;
-}
+
+            // Identifiants incorrects
             $errors[] = 'Email ou mot de passe incorrect.';
 
+            // Journalisation de l'échec
             $this->auditLogService->log(
                 null,
                 'login_failed',
@@ -93,6 +93,8 @@ class AuthController
                 'Échec de connexion pour l’adresse : ' . $email
             );
         }
+
+        // Réaffichage du formulaire avec les erreurs
         $this->app->render('auth/login', [
             'title'         => 'Connexion',
             'errors'        => $errors,
@@ -101,6 +103,7 @@ class AuthController
             'flash_success' => null,
         ]);
     }
+
 
 
     public function showRegister(): void

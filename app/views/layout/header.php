@@ -1,3 +1,4 @@
+
 <?php
 /**
  * Header commun à toutes les pages.
@@ -13,24 +14,33 @@ $base_url = rtrim($base_url ?? '/', '/') . '/';
 $role = $_SESSION['user']['role'] ?? null;
 $isLoggedIn = !empty($_SESSION['user']);
 
-$canManage = in_array(
+$isManager = in_array(
     $role,
     ['gestionnaire', 'administrateur'],
     true
 );
+
+$isAdmin = $role === 'administrateur';
+
+$isEmailVerified = !empty($_SESSION['user']['email_verified_at']);
+
+$escape = static function (string $value): string {
+    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+};
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?> — Hotelintsika</title>
+    <title><?= $escape($title) ?> — Hotelintsika</title>
 
     <link
         rel="stylesheet"
-        href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>assets/css/app.css"
+        href="<?= $escape($base_url) ?>assets/css/app.css"
     >
 </head>
 
@@ -38,43 +48,51 @@ $canManage = in_array(
 
 <header>
     <div class="brand">
-        Hotelintsika
+        <a href="<?= $escape($base_url) ?>">
+            Hotelintsika
+        </a>
     </div>
 
     <nav>
-        <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>">
+        <a href="<?= $escape($base_url) ?>">
             Accueil
         </a>
 
         <?php if ($isLoggedIn): ?>
 
             <?php if ($role === 'utilisateur'): ?>
-                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>orders">
+                <a href="<?= $escape($base_url) ?>orders">
                     Mes commandes
                 </a>
             <?php endif; ?>
 
-            <?php if ($canManage): ?>
-                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>dashboard">
+            <?php if ($isManager): ?>
+                <a href="<?= $escape($base_url) ?>dashboard">
                     Dashboard
                 </a>
 
-                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>customers">
+                <a href="<?= $escape($base_url) ?>customers">
                     Clients
                 </a>
 
-                <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>admin/journal">
+                <a href="<?= $escape($base_url) ?>admin/journal">
                     Journal d’activité
                 </a>
             <?php endif; ?>
 
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>profile">
+            <?php if ($isAdmin): ?>
+                <a href="<?= $escape($base_url) ?>admin">
+                    Administration
+                </a>
+            <?php endif; ?>
+
+            <a href="<?= $escape($base_url) ?>profile">
                 Profil
             </a>
 
             <form
                 method="post"
-                action="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>logout"
+                action="<?= $escape($base_url) ?>logout"
                 style="display:inline"
             >
                 <button type="submit" class="btn-logout">
@@ -84,11 +102,11 @@ $canManage = in_array(
 
         <?php else: ?>
 
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>login">
+            <a href="<?= $escape($base_url) ?>login">
                 Connexion
             </a>
 
-            <a href="<?= htmlspecialchars($base_url, ENT_QUOTES, 'UTF-8') ?>register">
+            <a href="<?= $escape($base_url) ?>register">
                 Inscription
             </a>
 
@@ -96,38 +114,22 @@ $canManage = in_array(
     </nav>
 </header>
 
-<main>
-        <?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?>
-            <a href="<?= htmlspecialchars($base_url ?? '/') ?>dashboard">Dashboard</a>
-        <?php endif; ?>
+<?php if ($isLoggedIn && !$isEmailVerified): ?>
+    <div class="email-verification-warning">
+        <span>
+            ⚠️ Votre adresse email n'est pas vérifiée.
+        </span>
 
-        <?php if (in_array($role, ['gestionnaire', 'administrateur'], true)): ?>
-            <a href="<?= htmlspecialchars($base_url ?? '/') ?>customers">Clients</a>
-        <?php endif; ?>
-
-        <?php if ($role === 'administrateur'): ?>
-            <a href="<?= htmlspecialchars($base_url ?? '/') ?>admin">Admin</a>
-        <?php endif; ?>
-
-        <a href="<?= htmlspecialchars($base_url ?? '/') ?>profile">Profil</a>
-
-        <form method="post" action="<?= htmlspecialchars($base_url ?? '/') ?>logout" style="display:inline">
-            <button type="submit" class="btn-logout">Déconnexion</button>
-        </form>
-    <?php else: ?>
-        <a href="<?= htmlspecialchars($base_url ?? '/') ?>login">Connexion</a>
-        <a href="<?= htmlspecialchars($base_url ?? '/') ?>register">Inscription</a>
-    <?php endif; ?>
-</nav>
-    </header>
-
-    
-<?php if (!empty($_SESSION['user']) && empty($_SESSION['user']['email_verified_at'])): ?>
-    <div style="background: #d29922; color: #0b0f14; padding: 10px 1.5rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
-        <span>⚠️ Votre adresse email n'est pas vérifiée.</span>
-        <form method="post" action="<?= htmlspecialchars($base_url ?? '/') ?>resend-verification" style="margin: 0;">
-            <button type="submit" style="margin: 0; padding: 6px 12px; background: #0b0f14; color: #fff; font-size: 0.85rem;">Renvoyer le lien</button>
+        <form
+            method="post"
+            action="<?= $escape($base_url) ?>resend-verification"
+            style="margin: 0;"
+        >
+            <button type="submit">
+                Renvoyer le lien
+            </button>
         </form>
     </div>
 <?php endif; ?>
-    <main>
+
+<main>
